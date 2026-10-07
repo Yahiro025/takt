@@ -13,10 +13,10 @@
 
 namespace {
 namespace fs = std::filesystem;
-using keeby::Settings;
+using takt::Settings;
 
 fs::path make_tmp_dir(const char* tag) {
-    fs::path dir = fs::temp_directory_path() / (std::string("keeby_settings_test_") + tag + "_" +
+    fs::path dir = fs::temp_directory_path() / (std::string("takt_settings_test_") + tag + "_" +
                                                  std::to_string(::getpid()));
     fs::remove_all(dir);
     fs::create_directories(dir);
@@ -39,7 +39,7 @@ void write_file(const fs::path& path, const std::string& content) {
 void test_missing_file_defaults() {
     fs::path dir = make_tmp_dir("missing");
     std::vector<std::string> warnings;
-    Settings s = keeby::load_settings(dir / "nope" / "settings.ini", &warnings);
+    Settings s = takt::load_settings(dir / "nope" / "settings.ini", &warnings);
     assert(s.enabled == true);
     assert(s.volume == 1.0f);
     assert(s.stereo_width == 1.0f);
@@ -69,10 +69,10 @@ void test_round_trip() {
     original.visualizer_dismiss_ms = 2500;
     original.visualizer_follow_speed = 2.5f;
 
-    auto saved = keeby::save_settings(path, original);
+    auto saved = takt::save_settings(path, original);
     assert(saved.has_value());
 
-    Settings loaded = keeby::load_settings(path);
+    Settings loaded = takt::load_settings(path);
     assert(loaded.enabled == original.enabled);
     assert(loaded.volume == original.volume);
     assert(loaded.stereo_width == original.stereo_width);
@@ -92,7 +92,7 @@ void test_visualizer_validation() {
 
     write_file(path, "visualizer = false\nvisualizer_position = not-a-position\nvisualizer_dismiss_ms = 99999\n");
     std::vector<std::string> warnings;
-    Settings s = keeby::load_settings(path, &warnings);
+    Settings s = takt::load_settings(path, &warnings);
     assert(s.visualizer == false);
     assert(s.visualizer_position == "follow-cursor"); // invalid: default kept
     assert(s.visualizer_dismiss_ms == 5000);           // clamped
@@ -100,26 +100,26 @@ void test_visualizer_validation() {
 
     write_file(path, "visualizer_follow_speed = 10.0\n");
     warnings.clear();
-    Settings s4 = keeby::load_settings(path, &warnings);
+    Settings s4 = takt::load_settings(path, &warnings);
     assert(s4.visualizer_follow_speed == 4.0f); // clamped from above
     assert(warnings.size() == 1);
 
     write_file(path, "visualizer_follow_speed = 0.0\n");
     warnings.clear();
-    Settings s5 = keeby::load_settings(path, &warnings);
+    Settings s5 = takt::load_settings(path, &warnings);
     assert(s5.visualizer_follow_speed == 0.1f); // clamped from below
     assert(warnings.size() == 1);
 
     write_file(path, "visualizer_dismiss_ms = 10\nvisualizer = maybe\n");
     warnings.clear();
-    Settings s2 = keeby::load_settings(path, &warnings);
+    Settings s2 = takt::load_settings(path, &warnings);
     assert(s2.visualizer_dismiss_ms == 250); // clamped from below
     assert(s2.visualizer == true);           // unparseable bool: default kept
     assert(warnings.size() == 2);
 
     write_file(path, "visualizer_dismiss_ms = not_a_number\n");
     warnings.clear();
-    Settings s3 = keeby::load_settings(path, &warnings);
+    Settings s3 = takt::load_settings(path, &warnings);
     assert(s3.visualizer_dismiss_ms == 1000); // default kept: unparseable
     assert(warnings.size() == 1);
     fs::remove_all(dir);
@@ -131,7 +131,7 @@ void test_tone_clamping() {
     write_file(path, "tone_x = 5.0\ntone_y = -3\n");
 
     std::vector<std::string> warnings;
-    Settings s = keeby::load_settings(path, &warnings);
+    Settings s = takt::load_settings(path, &warnings);
     assert(s.tone_x == 1.0f);   // clamped from 5.0
     assert(s.tone_y == -1.0f);  // clamped from -3
     assert(warnings.size() == 2);
@@ -144,14 +144,14 @@ void test_clamping_and_nonfinite() {
     write_file(path, "enabled = true\nvolume = 5.0\nstereo_width = -3\nprofile = default\n");
 
     std::vector<std::string> warnings;
-    Settings s = keeby::load_settings(path, &warnings);
+    Settings s = takt::load_settings(path, &warnings);
     assert(s.volume == 1.0f);        // clamped from 5.0
     assert(s.stereo_width == 0.0f);  // clamped from -3
     assert(warnings.size() == 2);
 
     write_file(path, "volume = nan\nstereo_width = not_a_number\n");
     warnings.clear();
-    Settings g = keeby::load_settings(path, &warnings);
+    Settings g = takt::load_settings(path, &warnings);
     assert(g.volume == 1.0f);        // default kept: non-finite
     assert(g.stereo_width == 1.0f);  // default kept: unparseable
     assert(warnings.size() == 2);
@@ -170,7 +170,7 @@ void test_unknown_keys_comments_blank_lines() {
                "profile = clacky\n");
 
     std::vector<std::string> warnings;
-    Settings s = keeby::load_settings(path, &warnings);
+    Settings s = takt::load_settings(path, &warnings);
     assert(s.enabled == false);
     assert(s.profile == "clacky");
     assert(warnings.size() == 1); // only the unknown key
@@ -183,13 +183,13 @@ void test_profile_validation() {
 
     write_file(path, "profile = " + std::string(200, 'x') + "\n");
     std::vector<std::string> warnings;
-    Settings s = keeby::load_settings(path, &warnings);
+    Settings s = takt::load_settings(path, &warnings);
     assert(s.profile == "default");
     assert(!warnings.empty());
 
     write_file(path, std::string("profile = bad\x01name\n"));
     warnings.clear();
-    Settings s2 = keeby::load_settings(path, &warnings);
+    Settings s2 = takt::load_settings(path, &warnings);
     assert(s2.profile == "default");
     assert(!warnings.empty());
     fs::remove_all(dir);
@@ -198,7 +198,7 @@ void test_profile_validation() {
 void test_atomic_save_no_temp_left() {
     fs::path dir = make_tmp_dir("atomic");
     fs::path path = dir / "cfg" / "settings.ini";
-    auto res = keeby::save_settings(path, Settings{});
+    auto res = takt::save_settings(path, Settings{});
     assert(res.has_value());
 
     int total = 0;
@@ -215,7 +215,7 @@ void test_atomic_save_no_temp_left() {
 void test_permissions() {
     fs::path dir = make_tmp_dir("perm");
     fs::path path = dir / "secure" / "settings.ini";
-    auto res = keeby::save_settings(path, Settings{});
+    auto res = takt::save_settings(path, Settings{});
     assert(res.has_value());
     assert(file_mode(path) == 0600);
     assert(file_mode(path.parent_path()) == 0700);
@@ -230,12 +230,12 @@ void test_default_path_respects_xdg() {
     const bool had_home = old_home != nullptr;
     const std::string old_home_copy = had_home ? old_home : "";
 
-    ::setenv("XDG_CONFIG_HOME", "/tmp/keeby_xdg_test", 1);
-    assert(keeby::default_settings_path() == fs::path("/tmp/keeby_xdg_test/keeby/settings.ini"));
+    ::setenv("XDG_CONFIG_HOME", "/tmp/takt_xdg_test", 1);
+    assert(takt::default_settings_path() == fs::path("/tmp/takt_xdg_test/takt/settings.ini"));
 
     ::unsetenv("XDG_CONFIG_HOME");
-    ::setenv("HOME", "/tmp/keeby_home_test", 1);
-    assert(keeby::default_settings_path() == fs::path("/tmp/keeby_home_test/.config/keeby/settings.ini"));
+    ::setenv("HOME", "/tmp/takt_home_test", 1);
+    assert(takt::default_settings_path() == fs::path("/tmp/takt_home_test/.config/takt/settings.ini"));
 
     if (had_xdg) ::setenv("XDG_CONFIG_HOME", old_xdg_copy.c_str(), 1);
     else ::unsetenv("XDG_CONFIG_HOME");

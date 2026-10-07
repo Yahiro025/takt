@@ -6,7 +6,7 @@
 
 #include "paths.hpp"
 
-namespace keeby {
+namespace takt {
 
 EngineController::EngineController(SoundBank samples, MixerVariation variation, std::string profile_id)
     : audio_(std::move(samples), variation), profile_(std::move(profile_id)) {}
@@ -66,7 +66,7 @@ std::expected<void, std::string> EngineController::set_profile(std::string_view 
             if (pack.id == id_str) return load_pack(pack.dir, &warnings);
         return std::unexpected("unknown profile: " + id_str);
     }();
-    for (const auto& w : warnings) std::fprintf(stderr, "keeby: %s\n", w.c_str());
+    for (const auto& w : warnings) std::fprintf(stderr, "takt: %s\n", w.c_str());
     if (!bank) return std::unexpected(bank.error());
 
     {
@@ -83,4 +83,4 @@ std::expected<void, std::string> EngineController::set_profile(std::string_view 
     return {};
 }
 
-} // namespace keeby
+} // namespace takt

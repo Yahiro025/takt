@@ -14,7 +14,7 @@
 #include "visualizer_service.hpp"
 #include "visualizer_wire.hpp"
 
-namespace keeby {
+namespace takt {
 
 // Owns the engine's runtime pieces (transport, audio boundary, input
 // capture) and is the only thing a desktop shell talks to: it never hands
@@ -104,4 +104,4 @@ private:
     std::string profile_;
 };
 
-} // namespace keeby
+} // namespace takt

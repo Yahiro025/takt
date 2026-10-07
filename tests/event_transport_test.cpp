@@ -9,7 +9,7 @@
 #include <thread>
 #include <vector>
 
-using keeby::EventTransport;
+using takt::EventTransport;
 
 static void test_empty_pop_fails() {
     EventTransport<int, 4> t;
@@ -88,16 +88,16 @@ static void test_exact_usable_capacity() {
     assert(small.capacity() == 3);
 
     // The real production transport: 256 backing slots, 255 usable.
-    keeby::KeyEventTransport real;
+    takt::KeyEventTransport real;
     assert(real.capacity() == 255);
     for (uint64_t i = 0; i < real.capacity(); ++i)
-        assert(real.try_push({static_cast<uint16_t>(i), keeby::KeyEventKind::Down, i}));
-    assert(!real.try_push({999, keeby::KeyEventKind::Up, 999}));
+        assert(real.try_push({static_cast<uint16_t>(i), takt::KeyEventKind::Down, i}));
+    assert(!real.try_push({999, takt::KeyEventKind::Up, 999}));
     assert(real.dropped_count() == 1);
-    keeby::KeyEvent event;
+    takt::KeyEvent event;
     for (uint64_t i = 0; i < real.capacity(); ++i) {
         assert(real.try_pop(event));
-        assert(event.code == i && event.ts_ns == i && event.kind == keeby::KeyEventKind::Down);
+        assert(event.code == i && event.ts_ns == i && event.kind == takt::KeyEventKind::Down);
     }
     assert(!real.try_pop(event));
 
@@ -200,14 +200,14 @@ static void test_concurrent_spsc_stress() {
 // and thousands of wraps even if scheduling makes the drop test mostly drop.
 static void test_concurrent_key_events() {
     constexpr uint64_t count = 500'000;
-    keeby::KeyEventTransport t;
+    takt::KeyEventTransport t;
     std::barrier start(2);
     uint64_t rejected = 0; // producer-owned, inspected only after join
     std::thread producer([&] {
         start.arrive_and_wait();
         for (uint64_t i = 0; i < count; ++i) {
-            const keeby::KeyEvent event{static_cast<uint16_t>(i),
-                static_cast<keeby::KeyEventKind>(i % 3), i};
+            const takt::KeyEvent event{static_cast<uint16_t>(i),
+                static_cast<takt::KeyEventKind>(i % 3), i};
             while (!t.try_push(event)) ++rejected;
         }
     });
@@ -215,11 +215,11 @@ static void test_concurrent_key_events() {
         start.arrive_and_wait();
         uint64_t previous_drops = 0;
         for (uint64_t i = 0; i < count; ++i) {
-            keeby::KeyEvent event;
+            takt::KeyEvent event;
             while (!t.try_pop(event)) {}
             assert(event.ts_ns == i);
             assert(event.code == static_cast<uint16_t>(i));
-            assert(event.kind == static_cast<keeby::KeyEventKind>(i % 3));
+            assert(event.kind == static_cast<takt::KeyEventKind>(i % 3));
             const auto drops = t.dropped_count();
             assert(drops >= previous_drops); // concurrent counter observation
             previous_drops = drops;
@@ -227,7 +227,7 @@ static void test_concurrent_key_events() {
     });
     producer.join();
     consumer.join();
-    keeby::KeyEvent extra;
+    takt::KeyEvent extra;
     assert(!t.try_pop(extra));
     assert(t.dropped_count() == rejected);
     std::printf("  KeyEvent stress: received=500000, exact fields/FIFO, rejected=%llu\n",

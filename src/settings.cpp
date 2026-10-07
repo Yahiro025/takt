@@ -19,7 +19,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-namespace keeby {
+namespace takt {
 namespace {
 
 std::string trim(const std::string& s) {
@@ -70,10 +70,10 @@ void set_clamped_float(const std::string& key, const std::string& value, float l
 
 std::filesystem::path default_settings_path() {
     if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg && *xdg) {
-        return std::filesystem::path(xdg) / "keeby" / "settings.ini";
+        return std::filesystem::path(xdg) / "takt" / "settings.ini";
     }
     const char* home = std::getenv("HOME");
-    return std::filesystem::path(home ? home : "") / ".config" / "keeby" / "settings.ini";
+    return std::filesystem::path(home ? home : "") / ".config" / "takt" / "settings.ini";
 }
 
 Settings load_settings(const std::filesystem::path& path, std::vector<std::string>* warnings) {
@@ -211,4 +211,4 @@ std::expected<void, std::string> save_settings(const std::filesystem::path& path
     return {};
 }
 
-} // namespace keeby
+} // namespace takt

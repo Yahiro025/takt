@@ -6,9 +6,9 @@
 #include <string>
 #include <vector>
 
-namespace keeby {
+namespace takt {
 
-// KEEBY's persisted user-facing state (mirrors EngineController's control
+// TAKT's persisted user-facing state (mirrors EngineController's control
 // surface: enabled, master gain, stereo width, active sound profile, and
 // the on-screen keyboard visualizer -- see docs/013-visualizer.md).
 struct Settings {
@@ -26,7 +26,7 @@ struct Settings {
     float visualizer_follow_speed = 1.0f;   // [0.1, 4.0]; follow-cursor speed multiplier
 };
 
-// $XDG_CONFIG_HOME/keeby/settings.ini, else ~/.config/keeby/settings.ini.
+// $XDG_CONFIG_HOME/takt/settings.ini, else ~/.config/takt/settings.ini.
 std::filesystem::path default_settings_path();
 
 // Never throws. A missing file yields defaults with no warning; any other
@@ -41,4 +41,4 @@ Settings load_settings(const std::filesystem::path& path, std::vector<std::strin
 // mode 0600).
 std::expected<void, std::string> save_settings(const std::filesystem::path& path, const Settings& settings);
 
-} // namespace keeby
+} // namespace takt

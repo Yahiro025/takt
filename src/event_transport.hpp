@@ -8,7 +8,7 @@
 
 #include "key_event.hpp"
 
-namespace keeby {
+namespace takt {
 
 // Bounded single-producer/single-consumer lock-free queue. One producer
 // thread may call try_push, one consumer thread may call try_pop,
@@ -117,4 +117,4 @@ private:
 // insufficient under production load.
 using KeyEventTransport = EventTransport<KeyEvent, 256>;
 
-} // namespace keeby
+} // namespace takt

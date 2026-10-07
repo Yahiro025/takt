@@ -8,8 +8,8 @@
 #include <cstdlib>
 #include <thread>
 
-// PipeWire stream wraps (AudioBoundary side) plus a fake keeby-inputd
-// (InputCapture side, via KEEBY_INPUTD_PATH — see input_capture_test.cpp
+// PipeWire stream wraps (AudioBoundary side) plus a fake takt-inputd
+// (InputCapture side, via TAKT_INPUTD_PATH — see input_capture_test.cpp
 // for why this replaced direct libevdev wraps): EngineController composes
 // both AudioBoundary and InputCapture, so both need stubbing to run
 // headless, with no real audio server, keyboard, or setgid privilege.
@@ -17,7 +17,7 @@ namespace {
 int stream_token;
 bool fail_connect = false;
 void use_fake_helper(const char* mode) {
-    setenv(keeby::wire::kHelperPathOverrideEnv, FAKE_INPUTD_PATH, 1);
+    setenv(takt::wire::kHelperPathOverrideEnv, FAKE_INPUTD_PATH, 1);
     if (mode) setenv("FAKE_INPUTD_MODE", mode, 1);
     else unsetenv("FAKE_INPUTD_MODE");
 }
@@ -45,7 +45,7 @@ int main() {
     use_fake_helper(nullptr); // "normal" mode for most of this file
 
     {
-        keeby::EngineController engine({});
+        takt::EngineController engine({});
         assert(engine.start(""));
         assert(!engine.start("")); // no second start while running
         engine.stop();
@@ -58,13 +58,13 @@ int main() {
       // the input side fails — simulated via a helper that never becomes
       // ready, the same failure InputCapture itself tests directly.
         use_fake_helper("no_ready");
-        keeby::EngineController engine({});
+        takt::EngineController engine({});
         assert(!engine.start(""));
         use_fake_helper(nullptr);
     }
 
     { // enable/disable and master gain forward through the controller
-        keeby::EngineController engine({});
+        takt::EngineController engine({});
         assert(engine.enabled());
         engine.set_enabled(false);
         assert(!engine.enabled());
@@ -83,7 +83,7 @@ int main() {
     }
 
     { // profile is reported and only a real profile id validates
-        keeby::EngineController engine({});
+        takt::EngineController engine({});
         assert(engine.profile() == "default");
         bool has_default = false;
         for (const auto& pack : engine.available_profiles())
@@ -96,7 +96,7 @@ int main() {
     }
 
     { // device_connected() forwards through to InputCapture
-        keeby::EngineController engine({});
+        takt::EngineController engine({});
         assert(engine.start(""));
         assert(engine.device_connected());
         engine.stop();
@@ -108,7 +108,7 @@ int main() {
       // AudioBoundary's started_/retired_ against a stop()/start() cycle on
       // another -- must be clean under TSAN (the race itself) and ASAN
       // (any UAF the race would otherwise cause).
-        keeby::EngineController engine({});
+        takt::EngineController engine({});
         assert(engine.start(""));
 
         std::atomic<bool> stop_flag{false};
@@ -125,7 +125,7 @@ int main() {
         engine.stop();
     }
 
-    unsetenv(keeby::wire::kHelperPathOverrideEnv);
+    unsetenv(takt::wire::kHelperPathOverrideEnv);
     unsetenv("FAKE_INPUTD_MODE");
     std::puts("engine_controller_test: OK (lifecycle, rollback, idempotent stop, "
               "enable/disable, gain clamping, profile reporting, device_connected forward, "
