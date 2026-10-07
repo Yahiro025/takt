@@ -4,9 +4,9 @@
 # commit 0e0d8bd is uncommitted, so a git source=() would silently package
 # stale code. $_root points at the actual repo root, two directories up
 # from this file (packaging/arch/../..).
-pkgname=keeby
+pkgname=takt
 pkgver=0.1.0
-pkgrel=12
+pkgrel=13
 pkgdesc="Mechanical-keyboard typing sounds for Linux, with a system tray and D-Bus control"
 arch=('x86_64')
 url=""
@@ -17,7 +17,7 @@ depends=('glibc' 'gcc-libs' 'libevdev' 'libinput' 'libsndfile' 'libpipewire' 'li
          'sdbus-cpp' 'systemd-libs' 'acl' 'gtk4' 'gtk4-layer-shell')
 makedepends=('cmake' 'ninja' 'nlohmann-json')
 checkdepends=('python')
-install=keeby.install
+install=takt.install
 source=()
 sha256sums=()
 
@@ -27,8 +27,8 @@ build() {
     cmake -S "$_root" -B "$srcdir/build" -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
-        -DKEEBY_ASSET_DIR=/usr/share/keeby/assets \
-        -DKEEBY_HELPER_PATH=/usr/lib/keeby/keeby-inputd
+        -DTAKT_ASSET_DIR=/usr/share/takt/assets \
+        -DTAKT_HELPER_PATH=/usr/lib/takt/takt-inputd
     cmake --build "$srcdir/build"
 }
 
@@ -43,15 +43,15 @@ check() {
 package() {
     DESTDIR="$pkgdir" cmake --install "$srcdir/build"
 
-    # keeby-inputd is the only component that opens /dev/input/*. root:input
-    # 2750 here plus the keeby-group ACL (re-applied by keeby.install on
+    # takt-inputd is the only component that opens /dev/input/*. root:input
+    # 2750 here plus the takt-group ACL (re-applied by takt.install on
     # every install/upgrade, since pacman replaces this file wholesale and
     # an ACL lives on the file's inode, not tracked by the package itself)
     # is the actual security boundary -- see docs/006 and docs/010.
     # package() runs under fakeroot, which records this chown/chmod into
     # the built archive without needing real root here.
-    chown root:input "$pkgdir/usr/lib/keeby/keeby-inputd"
-    chmod 2750 "$pkgdir/usr/lib/keeby/keeby-inputd"
+    chown root:input "$pkgdir/usr/lib/takt/takt-inputd"
+    chmod 2750 "$pkgdir/usr/lib/takt/takt-inputd"
 
     install -Dm644 "$_root/packaging/arch/LICENSE-NOTICE" \
         "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

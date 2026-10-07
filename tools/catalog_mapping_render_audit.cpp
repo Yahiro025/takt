@@ -14,7 +14,7 @@
 #include <vector>
 
 namespace fs = std::filesystem;
-using namespace keeby;
+using namespace takt;
 
 namespace {
 struct Metrics {

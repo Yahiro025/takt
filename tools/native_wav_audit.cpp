@@ -38,13 +38,13 @@ bool load_source(const fs::path& path, Audio& out, bool preserve_peak) {
     } else out.pcm = std::move(decoded);
     out.source_rate = static_cast<uint32_t>(info.samplerate);
     out.source_frames = static_cast<uint32_t>(info.frames);
-    if (out.source_rate == keeby::kNativeSampleRate) {
+    if (out.source_rate == takt::kNativeSampleRate) {
         out.frames = out.source_frames;
     } else {
         SRC_DATA data{};
         data.data_in = out.pcm.data();
         data.input_frames = static_cast<long>(out.source_frames);
-        data.src_ratio = static_cast<double>(keeby::kNativeSampleRate) / out.source_rate;
+        data.src_ratio = static_cast<double>(takt::kNativeSampleRate) / out.source_rate;
         data.end_of_input = 1;
         const long capacity = static_cast<long>(std::ceil(out.source_frames * data.src_ratio)) + 16;
         std::vector<float> resampled(static_cast<size_t>(capacity) * 2);
@@ -109,9 +109,9 @@ int main(int argc, char** argv) {
         const json config = json::parse(std::ifstream(entry.path() / "config.json"));
         if (!config.contains("sound") || !config["sound"].is_string()) { failed = true; continue; }
         std::vector<std::string> warnings;
-        auto loaded = keeby::load_pack(entry.path(), &warnings);
+        auto loaded = takt::load_pack(entry.path(), &warnings);
         if (!loaded) { std::cerr << "AUDIT_ERROR," << profile << "\n"; failed = true; continue; }
-        std::vector<std::pair<std::string, keeby::KeySound>> groups;
+        std::vector<std::pair<std::string, takt::KeySound>> groups;
         groups.emplace_back("A", loaded->press[KEY_A]);
         if (is_legacy_turquoise) groups.emplace_back("Space", loaded->press[KEY_SPACE]);
         for (const auto& [key, range] : groups) {

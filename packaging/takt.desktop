@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=KEEBY
+Name=TAKT
 Comment=Mechanical keyboard typing sounds
-Exec=keeby-settings
-Icon=keeby
+Exec=takt-settings
+Icon=takt
 Terminal=false
 Categories=AudioVideo;Audio;Utility;

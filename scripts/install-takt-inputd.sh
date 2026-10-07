@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
-# Installs keeby-inputd's setgid-input privilege, then grants exactly one
+# Installs takt-inputd's setgid-input privilege, then grants exactly one
 # desktop account permission to execute it via a POSIX ACL — that account is
 # the real security boundary here: whoever can execute this helper receives
 # keystrokes through its socket. Requires sudo. This is the ONLY privileged
-# step KEEBY's install needs — launching keeby itself never requires sudo.
+# step TAKT's install needs — launching takt itself never requires sudo.
 # See docs/006-step-2.5-security-permissions.md.
 #
-# Usage: sudo ./scripts/install-keeby-inputd.sh /path/to/build/keeby-inputd [user]
+# Usage: sudo ./scripts/install-takt-inputd.sh /path/to/build/takt-inputd [user]
 # `user` defaults to $SUDO_USER (the account that invoked sudo).
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then
-    echo "error: must run as root (sudo ./scripts/install-keeby-inputd.sh <path>)" >&2
+    echo "error: must run as root (sudo ./scripts/install-takt-inputd.sh <path>)" >&2
     exit 1
 fi
 
-SRC="${1:?usage: $0 /path/to/build/keeby-inputd [user]}"
+SRC="${1:?usage: $0 /path/to/build/takt-inputd [user]}"
 if [ ! -f "$SRC" ]; then
     echo "error: $SRC does not exist" >&2
     exit 1
 fi
 
 # Not $USER: under sudo that's root. $SUDO_USER is the desktop account that
-# actually needs to run keeby, which is what the ACL below must name.
+# actually needs to run takt, which is what the ACL below must name.
 target_user="${2:-${SUDO_USER:-}}"
 if [ -z "$target_user" ] || [ "$target_user" = "root" ]; then
     echo "error: no desktop user to grant access to — run via sudo from your desktop account, or pass the user explicitly" >&2
@@ -43,7 +43,7 @@ if ! command -v setfacl >/dev/null; then
     exit 1
 fi
 
-DEST="/usr/local/bin/keeby-inputd"
+DEST="/usr/local/bin/takt-inputd"
 
 echo "About to run:"
 echo "  install -o root -g input -m 2750 \"$SRC\" \"$DEST\""
@@ -74,7 +74,7 @@ fi
 echo "Installed and verified."
 echo
 echo "'${target_user}' does NOT need to be a member of the 'input' group for"
-echo "keeby to work. Execute access to $DEST is granted to that account"
+echo "takt to work. Execute access to $DEST is granted to that account"
 echo "alone via the POSIX ACL above — that is what now controls who can run"
 echo "the helper (and therefore who can receive keystrokes through its"
 echo "socket). No other account or system service can execute it."
@@ -87,8 +87,8 @@ echo "  -rwxr-s---+ 1 root input ... $DEST"
 echo "Expected getfacl (among other lines):"
 echo "  user:${target_user}:--x"
 echo
-echo "keeby's main process finds this automatically next to its own binary"
-echo "only if run from the same directory; for a system install, keeby"
-echo "resolves the helper via KEEBY_INPUTD_PATH if set, else next to its"
-echo "own executable. If keeby itself is not also installed to"
-echo "/usr/local/bin, set KEEBY_INPUTD_PATH=$DEST in its environment."
+echo "takt's main process finds this automatically next to its own binary"
+echo "only if run from the same directory; for a system install, takt"
+echo "resolves the helper via TAKT_INPUTD_PATH if set, else next to its"
+echo "own executable. If takt itself is not also installed to"
+echo "/usr/local/bin, set TAKT_INPUTD_PATH=$DEST in its environment."

@@ -470,7 +470,7 @@ def self_check() -> None:
     import tempfile
 
     wav = make_test_wav()
-    with tempfile.TemporaryDirectory(prefix="keeby-import-check-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="takt-import-check-") as temporary:
         root = Path(temporary)
         source = root / "Resources"
         dest = root / "packs"
@@ -620,7 +620,7 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
     parser.add_argument("--native-resources", type=Path, help="extracted app Contents/Resources directory")
     parser.add_argument("--web-brown-sprite", type=Path, help="optional hash-pinned website Brown sound.ogg")
-    parser.add_argument("--dest", type=Path, help="pack directory (default: $XDG_DATA_HOME/keeby/packs)")
+    parser.add_argument("--dest", type=Path, help="pack directory (default: $XDG_DATA_HOME/takt/packs)")
     parser.add_argument("--self-check", action="store_true", help="run the offline importer safety check")
     args = parser.parse_args()
     if args.self_check:
@@ -634,7 +634,7 @@ def main() -> int:
         source_root = args.native_resources.resolve(strict=True)
         if not source_root.is_dir():
             raise ImportErrorDetail("--native-resources must be a directory")
-        dest_root = args.dest or Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "keeby/packs"
+        dest_root = args.dest or Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "takt/packs"
         dest_root = dest_root.expanduser()
         inventory = {item["source_path"]: item for item in manifest["audio_inventory"]}
         imported = 0
@@ -666,7 +666,7 @@ def main() -> int:
         print(f"done: {imported} imported, {skipped} already present; audio bytes copied without transcoding")
         return 0
     except (OSError, json.JSONDecodeError, ImportErrorDetail) as exc:
-        print(f"keeby: import failed: {exc}", file=sys.stderr)
+        print(f"takt: import failed: {exc}", file=sys.stderr)
         return 1
 
 
