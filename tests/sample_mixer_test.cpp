@@ -17,7 +17,7 @@
 #include <vector>
 #include <unistd.h>
 
-using namespace keeby;
+using namespace takt;
 
 // Single variants and fixed trigger gain isolate output gain from variation.
 static constexpr MixerVariation fixed_gain{.min_gain = kVoiceGain, .max_gain = kVoiceGain};
@@ -123,11 +123,11 @@ static void test_pool_and_clamp() {
 
 static void test_loading() {
     for (auto name : {"click_down.wav", "click_up.wav", "release.wav"}) {
-        auto sample = load_wav_sample(std::string(KEEBY_ASSET_DIR) + "/" + name);
+        auto sample = load_wav_sample(std::string(TAKT_ASSET_DIR) + "/" + name);
         assert(sample && !sample->pcm.empty());
     }
-    assert(!load_wav_sample("/no/such/keeby-sample.wav"));
-    char directory[] = "/tmp/keeby-wav-test-XXXXXX";
+    assert(!load_wav_sample("/no/such/takt-sample.wav"));
+    char directory[] = "/tmp/takt-wav-test-XXXXXX";
     assert(mkdtemp(directory));
     const auto path = std::string(directory) + "/sample.wav";
     auto write = [&](int rate, int channels, int format, const std::vector<float>& pcm) {
@@ -377,7 +377,7 @@ static void test_bank_validation() {
 }
 
 static void test_default_bank_loading() {
-    auto bank = load_default_bank(KEEBY_ASSET_DIR);
+    auto bank = load_default_bank(TAKT_ASSET_DIR);
     assert(bank);
     assert(bank->samples.size() == 9); // click*3 + click_up(deep)*3 + release*3
     assert(bank->press[0].count == 0); // KEY_RESERVED stays silent
@@ -397,10 +397,10 @@ static void test_default_bank_loading() {
     assert(std::abs(bank->pan[KEY_SPACE]) < std::abs(bank->pan[KEY_Q]));
     assert(validate_sound_bank(*bank));
 
-    assert(!load_default_bank("/no/such/keeby-assets"));
-    char directory[] = "/tmp/keeby-bank-test-XXXXXX";
+    assert(!load_default_bank("/no/such/takt-assets"));
+    char directory[] = "/tmp/takt-bank-test-XXXXXX";
     assert(mkdtemp(directory));
-    for (const auto& file : std::filesystem::directory_iterator(KEEBY_ASSET_DIR))
+    for (const auto& file : std::filesystem::directory_iterator(TAKT_ASSET_DIR))
         if (file.path().extension() == ".wav")
             std::filesystem::copy_file(file.path(), std::filesystem::path(directory) / file.path().filename());
     assert(load_default_bank(directory));
@@ -410,7 +410,7 @@ static void test_default_bank_loading() {
 }
 
 static void test_press_release_and_ignored() {
-    auto loaded = load_default_bank(KEEBY_ASSET_DIR);
+    auto loaded = load_default_bank(TAKT_ASSET_DIR);
     assert(loaded);
     SampleMixer mixer(std::move(*loaded));
     static constexpr uint16_t kBroadKeys[] = {
@@ -496,7 +496,7 @@ static void test_mouse_button_output() {
 }
 
 static void test_default_bank_output_gain() {
-    auto bank = load_default_bank(KEEBY_ASSET_DIR);
+    auto bank = load_default_bank(TAKT_ASSET_DIR);
     assert(bank);
     bank->press[KEY_A].count = bank->release[KEY_A].count = 1;
     SampleMixer mixer(*bank, fixed_gain);

@@ -51,15 +51,15 @@ void __wrap_pw_context_destroy(pw_context* context) {
 }
 
 int main() {
-    keeby::KeyEventTransport transport;
+    takt::KeyEventTransport transport;
     {
-        keeby::AudioBoundary audio;
+        takt::AudioBoundary audio;
         assert(audio.start(transport));
         assert(!audio.start(transport)); // no second consumer
         for (uint64_t i = 0; i < transport.capacity(); ++i)
-            assert(transport.try_push({static_cast<uint16_t>(i), keeby::KeyEventKind::Down, i}));
+            assert(transport.try_push({static_cast<uint16_t>(i), takt::KeyEventKind::Down, i}));
 
-        keeby::AudioBoundary::on_process(&audio); // no buffer: no consumption
+        takt::AudioBoundary::on_process(&audio); // no buffer: no consumption
         assert(audio.counters().consumed_total == 0);
         std::array<float, 256> samples;
         samples.fill(1.0f);
@@ -76,7 +76,7 @@ int main() {
         // Must compare at full width before narrowing to uint32_t.
         output.requested = (uint64_t{1} << 32) + 1;
         available = &output;
-        keeby::AudioBoundary::on_process(&audio);
+        takt::AudioBoundary::on_process(&audio);
         assert(audio.counters().consumed_total == 32);
         assert(audio.counters().last_code == 31);
         assert(audio.counters().budget_exhausted == 1);
@@ -84,10 +84,10 @@ int main() {
         for (float sample : samples) assert(sample == 0.0f);
         // Refill the 32 freed slots. Each later callback still consumes <=32.
         for (uint64_t i = 255; i < 287; ++i)
-            assert(transport.try_push({static_cast<uint16_t>(i), keeby::KeyEventKind::Down, i}));
+            assert(transport.try_push({static_cast<uint16_t>(i), takt::KeyEventKind::Down, i}));
         for (int i = 0; i < 8; ++i) {
             const auto before = audio.counters().consumed_total.load();
-            keeby::AudioBoundary::on_process(&audio);
+            takt::AudioBoundary::on_process(&audio);
             assert(audio.counters().consumed_total - before <= 32);
         }
         assert(audio.counters().consumed_total == 287);
@@ -96,7 +96,7 @@ int main() {
         assert(transport.dropped_count() == 0); // budget deferred, never discarded
         assert(audio.counters().budget_exhausted == 8);
         buffer.n_datas = 0;
-        keeby::AudioBoundary::on_process(&audio); // invalid buffer safely returned
+        takt::AudioBoundary::on_process(&audio); // invalid buffer safely returned
         assert(submitted == 10);
         audio.stop();
         audio.stop();
@@ -106,7 +106,7 @@ int main() {
         fail_connect = failure == 0;
         fail_loop_start = failure == 1;
         {
-            keeby::AudioBoundary audio;
+            takt::AudioBoundary audio;
             assert(!audio.start(transport));
         } // destructor must clean partial startup, too
         assert(destroyed == failure + 2);
@@ -115,17 +115,17 @@ int main() {
     }
     fail_connect = fail_loop_start = false;
     {
-        keeby::KeyEventTransport events;
+        takt::KeyEventTransport events;
         // KEY_A gets no release range: this block's later Repeat/Up checks
         // deliberately reuse the pre-Step-2.6 "never triggers" expectation.
-        keeby::SoundBank bank;
-        bank.samples = {keeby::Sample{{0.1f, -0.1f, 0.2f, -0.2f}}, keeby::Sample{{0.6f, -0.6f}}};
+        takt::SoundBank bank;
+        bank.samples = {takt::Sample{{0.1f, -0.1f, 0.2f, -0.2f}}, takt::Sample{{0.6f, -0.6f}}};
         bank.press[KEY_A] = {0, 1};
         bank.press[KEY_ENTER] = {1, 1};
-        keeby::AudioBoundary audio(std::move(bank),
-                                  {.min_gain = keeby::kVoiceGain, .max_gain = keeby::kVoiceGain});
+        takt::AudioBoundary audio(std::move(bank),
+                                  {.min_gain = takt::kVoiceGain, .max_gain = takt::kVoiceGain});
         assert(audio.start(events));
-        std::array<float, (keeby::kMaxFramesPerCallback + 1) * 2> samples;
+        std::array<float, (takt::kMaxFramesPerCallback + 1) * 2> samples;
         samples.fill(99);
         spa_chunk chunk{};
         spa_data data{};
@@ -140,59 +140,59 @@ int main() {
         output.requested = 1;
         available = &output;
         for (int i = 0; i < 35; ++i)
-            assert(events.try_push({KEY_A, keeby::KeyEventKind::Down, 0}));
-        keeby::AudioBoundary::on_process(&audio);
+            assert(events.try_push({KEY_A, takt::KeyEventKind::Down, 0}));
+        takt::AudioBoundary::on_process(&audio);
         assert(audio.counters().consumed_total == 32);
         assert(audio.counters().voices_started == 32);
-        assert(samples[0] == keeby::kOutputPeak && samples[1] == -keeby::kOutputPeak);
+        assert(samples[0] == takt::kOutputPeak && samples[1] == -takt::kOutputPeak);
         assert(samples[2] == 99 && chunk.size == 2 * sizeof(float));
-        keeby::AudioBoundary::on_process(&audio);
+        takt::AudioBoundary::on_process(&audio);
         assert(audio.counters().consumed_total == 35);
         assert(audio.counters().voices_dropped == 3); // separate from transport drops
         assert(audio.counters().voices_started == 32);
         assert(events.dropped_count() == 0);
-        assert(samples[0] == keeby::kOutputPeak && samples[1] == -keeby::kOutputPeak);
-        assert(events.try_push({KEY_A, keeby::KeyEventKind::Repeat, 0}));
-        assert(events.try_push({KEY_A, keeby::KeyEventKind::Up, 0}));
-        keeby::AudioBoundary::on_process(&audio);
+        assert(samples[0] == takt::kOutputPeak && samples[1] == -takt::kOutputPeak);
+        assert(events.try_push({KEY_A, takt::KeyEventKind::Repeat, 0}));
+        assert(events.try_push({KEY_A, takt::KeyEventKind::Up, 0}));
+        takt::AudioBoundary::on_process(&audio);
         assert(audio.counters().repeats == 1 && audio.counters().releases == 1);
         assert(audio.counters().consumed_total == 37);
         assert(audio.counters().voices_started == 32);
         assert(samples[0] == 0 && samples[1] == 0);
-        assert(events.try_push({KEY_ENTER, keeby::KeyEventKind::Down, 0}));
-        keeby::AudioBoundary::on_process(&audio);
+        assert(events.try_push({KEY_ENTER, takt::KeyEventKind::Down, 0}));
+        takt::AudioBoundary::on_process(&audio);
         assert(samples[0] == 0.6f && samples[1] == -0.6f);
         assert(audio.counters().voices_started == 33);
 
         output.requested = 0; // server offers >4096 frames; fixed work cap wins
-        keeby::AudioBoundary::on_process(&audio);
-        assert(chunk.size == keeby::kMaxFramesPerCallback * 2 * sizeof(float));
-        for (std::size_t i = 0; i < keeby::kMaxFramesPerCallback * 2; ++i)
+        takt::AudioBoundary::on_process(&audio);
+        assert(chunk.size == takt::kMaxFramesPerCallback * 2 * sizeof(float));
+        for (std::size_t i = 0; i < takt::kMaxFramesPerCallback * 2; ++i)
             assert(samples[i] == 0);
-        assert(samples[keeby::kMaxFramesPerCallback * 2] == 99);
+        assert(samples[takt::kMaxFramesPerCallback * 2] == 99);
         assert(samples.back() == 99);
         output.requested = 1;
-        assert(events.try_push({KEY_A, keeby::KeyEventKind::Down, 0}));
-        keeby::AudioBoundary::on_process(&audio); // leaves one frame in a voice
+        assert(events.try_push({KEY_A, takt::KeyEventKind::Down, 0}));
+        takt::AudioBoundary::on_process(&audio); // leaves one frame in a voice
         assert(samples[0] == 0.1f && samples[1] == -0.1f);
         audio.stop();
         assert(audio.start(events));
-        keeby::AudioBoundary::on_process(&audio);
+        takt::AudioBoundary::on_process(&audio);
         assert(samples[0] == 0 && samples[1] == 0); // stop/restart resets voices
         audio.stop();
         available = nullptr;
     }
     {
-        keeby::SoundBank bank;
+        takt::SoundBank bank;
         for (std::size_t v = 0; v < 3; ++v)
-            bank.samples.push_back(keeby::Sample{
-                std::vector<float>((keeby::kMaxFramesPerCallback + 1) * 2, 0.001f * (v + 1))});
+            bank.samples.push_back(takt::Sample{
+                std::vector<float>((takt::kMaxFramesPerCallback + 1) * 2, 0.001f * (v + 1))});
         bank.press[KEY_A] = {0, 3};
-        keeby::SampleMixer reference(bank);
-        keeby::AudioBoundary audio(std::move(bank));
-        keeby::KeyEventTransport events;
+        takt::SampleMixer reference(bank);
+        takt::AudioBoundary audio(std::move(bank));
+        takt::KeyEventTransport events;
         assert(audio.start(events));
-        std::array<float, (keeby::kMaxFramesPerCallback + 1) * 2> samples;
+        std::array<float, (takt::kMaxFramesPerCallback + 1) * 2> samples;
         samples.fill(99);
         spa_chunk chunk{};
         spa_data data{};
@@ -203,40 +203,40 @@ int main() {
         output.buffer = &buffer;
         available = &output;
         for (int i = 0; i < 33; ++i)
-            assert(events.try_push({KEY_A, keeby::KeyEventKind::Down, 0}));
-        keeby::AudioBoundary::on_process(&audio);
+            assert(events.try_push({KEY_A, takt::KeyEventKind::Down, 0}));
+        takt::AudioBoundary::on_process(&audio);
         assert(audio.counters().consumed_total == 32 && audio.counters().voices_started == 32);
         assert(audio.counters().budget_exhausted == 1);
-        assert(chunk.size == keeby::kMaxFramesPerCallback * 2 * sizeof(float));
+        assert(chunk.size == takt::kMaxFramesPerCallback * 2 * sizeof(float));
         const auto sum = samples[0];
-        assert(sum > 0 && sum < keeby::kOutputPeak);
-        for (std::size_t i = 0; i < keeby::kMaxFramesPerCallback * 2; ++i) assert(samples[i] == sum);
+        assert(sum > 0 && sum < takt::kOutputPeak);
+        for (std::size_t i = 0; i < takt::kMaxFramesPerCallback * 2; ++i) assert(samples[i] == sum);
         assert(samples.back() == 99); // cap applies with all 32 varied voices active
-        keeby::AudioBoundary::on_process(&audio);
+        takt::AudioBoundary::on_process(&audio);
         assert(audio.counters().consumed_total == 33 && audio.counters().voices_dropped == 1);
         assert(events.dropped_count() == 0);
         assert(samples[0] == sum && samples[1] == sum); // exact last frame
-        for (std::size_t i = 2; i < keeby::kMaxFramesPerCallback * 2; ++i) assert(samples[i] == 0);
+        for (std::size_t i = 2; i < takt::kMaxFramesPerCallback * 2; ++i) assert(samples[i] == 0);
         audio.stop();
         assert(audio.start(events));
-        assert(events.try_push({KEY_A, keeby::KeyEventKind::Down, 0}));
-        assert(reference.handle_event({KEY_A, keeby::KeyEventKind::Down, 0}) == keeby::TriggerResult::Started);
+        assert(events.try_push({KEY_A, takt::KeyEventKind::Down, 0}));
+        assert(reference.handle_event({KEY_A, takt::KeyEventKind::Down, 0}) == takt::TriggerResult::Started);
         std::array<float, 2> expected;
         reference.mix(expected.data(), 1);
         output.requested = 1;
-        keeby::AudioBoundary::on_process(&audio);
+        takt::AudioBoundary::on_process(&audio);
         assert(samples[0] == expected[0] && samples[1] == expected[1]); // seed/history reset
         audio.stop();
         available = nullptr;
     }
     { // Step 2.7: swap_bank() while NOT started must free immediately, never wait
         auto make_bank = [](float v) {
-            keeby::SoundBank bank;
-            bank.samples.push_back(keeby::Sample{{v, -v, v, -v}});
+            takt::SoundBank bank;
+            bank.samples.push_back(takt::Sample{{v, -v, v, -v}});
             bank.press[KEY_A] = {0, 1};
-            return std::make_unique<const keeby::SoundBank>(std::move(bank));
+            return std::make_unique<const takt::SoundBank>(std::move(bank));
         };
-        keeby::AudioBoundary audio;
+        takt::AudioBoundary audio;
         const auto start = std::chrono::steady_clock::now();
         audio.swap_bank(make_bank(0.2f));
         audio.swap_bank(make_bank(0.3f));
@@ -250,13 +250,13 @@ int main() {
       // exercises the real retired_ list/acknowledgement path, not just
       // SampleMixer's raw atomics (see sound_pack_test's swap safety test).
         auto make_bank = [](float v) {
-            keeby::SoundBank bank;
-            bank.samples.push_back(keeby::Sample{{v, -v, v, -v}});
+            takt::SoundBank bank;
+            bank.samples.push_back(takt::Sample{{v, -v, v, -v}});
             bank.press[KEY_A] = {0, 1};
-            return std::make_unique<const keeby::SoundBank>(std::move(bank));
+            return std::make_unique<const takt::SoundBank>(std::move(bank));
         };
-        keeby::KeyEventTransport events;
-        keeby::AudioBoundary audio;
+        takt::KeyEventTransport events;
+        takt::AudioBoundary audio;
         assert(audio.start(events));
 
         std::array<float, 16> samples{};
@@ -276,7 +276,7 @@ int main() {
         std::atomic<bool> stop{false};
         std::thread rt([&] {
             while (!stop.load(std::memory_order_relaxed))
-                keeby::AudioBoundary::on_process(&audio);
+                takt::AudioBoundary::on_process(&audio);
         });
         for (int i = 0; i < 20; ++i)
             audio.swap_bank(make_bank(0.01f * static_cast<float>(i + 1))); // each call waits for its own ack
@@ -292,16 +292,16 @@ int main() {
       // restart, which is exactly what this test drives (would abort under
       // ASAN before the fix).
         auto make_bank = [](float v) {
-            keeby::SoundBank bank;
-            bank.samples.push_back(keeby::Sample{{v, -v, v, -v}});
+            takt::SoundBank bank;
+            bank.samples.push_back(takt::Sample{{v, -v, v, -v}});
             bank.press[KEY_A] = {0, 1};
-            return std::make_unique<const keeby::SoundBank>(std::move(bank));
+            return std::make_unique<const takt::SoundBank>(std::move(bank));
         };
-        keeby::KeyEventTransport events;
+        takt::KeyEventTransport events;
         // Fixed gain (no randomized range) so the mixed sample is an exact,
         // predictable value -- proof the data came from the swapped-in bank,
         // not zeroed/garbage memory.
-        keeby::AudioBoundary audio(keeby::SoundBank{}, {.min_gain = keeby::kVoiceGain, .max_gain = keeby::kVoiceGain});
+        takt::AudioBoundary audio(takt::SoundBank{}, {.min_gain = takt::kVoiceGain, .max_gain = takt::kVoiceGain});
         assert(audio.start(events));
 
         std::array<float, 16> samples{};
@@ -321,7 +321,7 @@ int main() {
         std::atomic<bool> stop_flag{false};
         std::thread rt([&] {
             while (!stop_flag.load(std::memory_order_relaxed))
-                keeby::AudioBoundary::on_process(&audio);
+                takt::AudioBoundary::on_process(&audio);
         });
         audio.swap_bank(make_bank(0.4f)); // acknowledged while the RT stand-in is running
         stop_flag.store(true, std::memory_order_relaxed);
@@ -331,10 +331,10 @@ int main() {
         assert(audio.start(events)); // restart after stop is supported (engine_controller_test does this)
 
         samples.fill(99.0f);
-        assert(events.try_push({KEY_A, keeby::KeyEventKind::Down, 0}));
-        keeby::AudioBoundary::on_process(&audio); // mixes from the still-owned 0.4f bank, not freed memory
+        assert(events.try_push({KEY_A, takt::KeyEventKind::Down, 0}));
+        takt::AudioBoundary::on_process(&audio); // mixes from the still-owned 0.4f bank, not freed memory
         // make_bank's Sample is {v, -v, v, -v} (see above): R is the negated L.
-        assert(samples[0] == 2.0f * keeby::kVoiceGain * 0.4f && samples[1] == -(2.0f * keeby::kVoiceGain * 0.4f));
+        assert(samples[0] == 2.0f * takt::kVoiceGain * 0.4f && samples[1] == -(2.0f * takt::kVoiceGain * 0.4f));
 
         audio.stop();
         available = nullptr;
@@ -344,13 +344,13 @@ int main() {
       // has seen yet); only a later ACKNOWLEDGED swap prunes everything
       // strictly older, including whatever an earlier timeout left behind.
         auto make_bank = [](float v) {
-            keeby::SoundBank bank;
-            bank.samples.push_back(keeby::Sample{{v, -v, v, -v}});
+            takt::SoundBank bank;
+            bank.samples.push_back(takt::Sample{{v, -v, v, -v}});
             bank.press[KEY_A] = {0, 1};
-            return std::make_unique<const keeby::SoundBank>(std::move(bank));
+            return std::make_unique<const takt::SoundBank>(std::move(bank));
         };
-        keeby::KeyEventTransport events;
-        keeby::AudioBoundary audio;
+        takt::KeyEventTransport events;
+        takt::AudioBoundary audio;
         assert(audio.start(events));
         assert(audio.retired_bank_count() == 0);
 
@@ -376,7 +376,7 @@ int main() {
         std::atomic<bool> stop_flag{false};
         std::thread rt([&] {
             while (!stop_flag.load(std::memory_order_relaxed))
-                keeby::AudioBoundary::on_process(&audio);
+                takt::AudioBoundary::on_process(&audio);
         });
         audio.swap_bank(make_bank(0.2f)); // callbacks running now: acknowledged quickly
         stop_flag.store(true, std::memory_order_relaxed);

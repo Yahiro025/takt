@@ -16,7 +16,7 @@ struct pw_thread_loop;
 struct pw_context;
 struct pw_stream;
 
-namespace keeby {
+namespace takt {
 
 // Observable proof that press/release/repeat events reached the audio
 // real-time thread. All members are updated only from the PipeWire
@@ -129,4 +129,4 @@ private:
     std::vector<std::unique_ptr<const SoundBank>> retired_;
 };
 
-} // namespace keeby
+} // namespace takt

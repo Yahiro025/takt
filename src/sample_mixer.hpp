@@ -14,7 +14,7 @@
 
 #include "key_event.hpp"
 
-namespace keeby {
+namespace takt {
 
 inline constexpr uint32_t kNativeSampleRate = 48000;
 inline constexpr uint32_t kNativeChannels = 2;
@@ -249,4 +249,4 @@ private:
     uint32_t pointer_sequence_ = 0;
 };
 
-} // namespace keeby
+} // namespace takt

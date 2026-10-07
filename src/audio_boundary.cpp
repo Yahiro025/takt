@@ -10,7 +10,7 @@
 #include <thread>
 #include <utility>
 
-namespace keeby {
+namespace takt {
 namespace {
 
 constexpr pw_stream_events kStreamEvents = {
@@ -34,7 +34,7 @@ std::expected<void, std::string> AudioBoundary::start(KeyEventTransport& transpo
     if (loop_) return std::unexpected("audio boundary already initialized; stop it first");
     transport_ = &transport;
 
-    loop_ = pw_thread_loop_new("keeby-audio", nullptr);
+    loop_ = pw_thread_loop_new("takt-audio", nullptr);
     if (!loop_) return std::unexpected("pw_thread_loop_new failed");
 
     pw_thread_loop_lock(loop_);
@@ -52,7 +52,7 @@ std::expected<void, std::string> AudioBoundary::start(KeyEventTransport& transpo
         PW_KEY_NODE_LATENCY, "128/48000",
         nullptr);
 
-    stream_ = pw_stream_new_simple(pw_thread_loop_get_loop(loop_), "keeby", props,
+    stream_ = pw_stream_new_simple(pw_thread_loop_get_loop(loop_), "takt", props,
                                     &kStreamEvents, this);
     if (!stream_) {
         pw_thread_loop_unlock(loop_);
@@ -268,4 +268,4 @@ void AudioBoundary::process() noexcept {
     pw_stream_queue_buffer(stream_, b);
 }
 
-} // namespace keeby
+} // namespace takt

@@ -12,7 +12,7 @@
 
 #include "key_layout.hpp"
 
-namespace keeby {
+namespace takt {
 namespace {
 
 // RBJ Audio EQ Cookbook shelving filter, shelf slope S = 1. `low` selects
@@ -403,4 +403,4 @@ void SampleMixer::reset() noexcept {
     random_state_ = variation_.seed == 0 ? 1 : variation_.seed;
 }
 
-} // namespace keeby
+} // namespace takt
