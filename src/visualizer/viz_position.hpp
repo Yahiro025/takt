@@ -1,7 +1,7 @@
 #pragma once
 
 // Pure position <-> anchor mapping and VizMessage validation for
-// keeby-visualizer. GTK/layer-shell-free so it's unit-testable without a
+// takt-visualizer. GTK/layer-shell-free so it's unit-testable without a
 // display (tests/visualizer_test.cpp); viz_app.cpp translates `Anchor` into
 // actual gtk_layer_set_anchor()/gtk_layer_set_margin() calls.
 
@@ -11,7 +11,7 @@
 #include "../visualizer_wire.hpp"
 #include "cursor_estimator.hpp"
 
-namespace keeby::viz {
+namespace takt::viz {
 
 enum class VEdge : uint8_t { Top, Bottom };
 enum class HAlign : uint8_t { Left, Center, Right };
@@ -103,4 +103,4 @@ inline PanelPt follow_target_in(const Bounds& local, double cursor_x, double cur
     return {x, y};
 }
 
-} // namespace keeby::viz
+} // namespace takt::viz

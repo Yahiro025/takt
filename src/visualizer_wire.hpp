@@ -5,9 +5,9 @@
 #include <string_view>
 #include <type_traits>
 
-namespace keeby::viz {
+namespace takt::viz {
 
-// Wire format between keeby (this process) and keeby-visualizer (the
+// Wire format between takt (this process) and takt-visualizer (the
 // on-screen keyboard overlay it spawns as its own child), sent one-per-
 // datagram over a private AF_UNIX SOCK_SEQPACKET socket -- never D-Bus,
 // never a named/pathname socket another process could connect to. See
@@ -109,11 +109,11 @@ inline double follow_speed_from_step(uint8_t step) noexcept {
 }
 
 // Helper binary name/env override, mirroring wire::kHelperName /
-// wire::kHelperPathOverrideEnv in input_wire.hpp for keeby-inputd. Never
-// crosses a privilege boundary: keeby-visualizer runs as this same
+// wire::kHelperPathOverrideEnv in input_wire.hpp for takt-inputd. Never
+// crosses a privilege boundary: takt-visualizer runs as this same
 // unprivileged user, spawned with argv only (no shell) -- see
 // visualizer_service.hpp.
-inline constexpr const char* kHelperName = "keeby-visualizer";
-inline constexpr const char* kHelperPathOverrideEnv = "KEEBY_VISUALIZER_PATH";
+inline constexpr const char* kHelperName = "takt-visualizer";
+inline constexpr const char* kHelperPathOverrideEnv = "TAKT_VISUALIZER_PATH";
 
-} // namespace keeby::viz
+} // namespace takt::viz

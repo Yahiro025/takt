@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure cursor-position estimator for keeby-visualizer's follow-cursor mode.
+// Pure cursor-position estimator for takt-visualizer's follow-cursor mode.
 // Wayland gives a client no global pointer position (by design), but niri
 // moves its own pointer by exactly the same (already-accelerated) delta
 // libinput reports for each event, one event at a time, then clamps to the
@@ -18,7 +18,7 @@
 #include <algorithm>
 #include <cstdint>
 
-namespace keeby::viz {
+namespace takt::viz {
 
 struct Bounds {
     double min_x = 0.0, min_y = 0.0, max_x = 1920.0, max_y = 1200.0;
@@ -92,4 +92,4 @@ private:
     bool anchored_ = false;
 };
 
-} // namespace keeby::viz
+} // namespace takt::viz

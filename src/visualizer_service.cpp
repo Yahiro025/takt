@@ -17,14 +17,14 @@
 #include <time.h>
 #include <unistd.h>
 
-#ifndef KEEBY_VISUALIZER_BINDIR_DEFAULT
-#define KEEBY_VISUALIZER_BINDIR_DEFAULT ""
+#ifndef TAKT_VISUALIZER_BINDIR_DEFAULT
+#define TAKT_VISUALIZER_BINDIR_DEFAULT ""
 #endif
 
-namespace keeby {
+namespace takt {
 namespace {
 
-// Test-only override (KEEBY_VISUALIZER_PATH) first, else next to this
+// Test-only override (TAKT_VISUALIZER_PATH) first, else next to this
 // executable, else the compiled-in installed bin dir. Never a $PATH
 // search. Mirrors input_capture.cpp's resolve_helper_path().
 std::string resolve_helper_path() {
@@ -38,7 +38,7 @@ std::string resolve_helper_path() {
         const auto slash = dir.find_last_of('/');
         if (slash != std::string::npos) return dir.substr(0, slash + 1) + viz::kHelperName;
     }
-    const std::string bindir = KEEBY_VISUALIZER_BINDIR_DEFAULT;
+    const std::string bindir = TAKT_VISUALIZER_BINDIR_DEFAULT;
     if (!bindir.empty()) return bindir + "/" + viz::kHelperName;
     return viz::kHelperName;
 }
@@ -113,7 +113,7 @@ void VisualizerService::send_config_locked() {
     m.dismiss_ms = dismiss_ms_.load(std::memory_order_relaxed);
     m.reserved = follow_speed_step_.load(std::memory_order_relaxed);
     if (::send(ipc_fd_, &m, sizeof m, MSG_DONTWAIT | MSG_NOSIGNAL) < 0) {
-        std::fprintf(stderr, "keeby: visualizer config send failed: %s\n", std::strerror(errno));
+        std::fprintf(stderr, "takt: visualizer config send failed: %s\n", std::strerror(errno));
     }
 }
 
@@ -135,7 +135,7 @@ void VisualizerService::spawn_locked() {
     const std::string helper_path = resolve_helper_path();
     if (::access(helper_path.c_str(), X_OK) != 0) {
         std::fprintf(stderr,
-                      "keeby: keeby-visualizer not found/executable at %s (%s); visualizer will not show "
+                      "takt: takt-visualizer not found/executable at %s (%s); visualizer will not show "
                       "until this is fixed and re-enabled\n",
                       helper_path.c_str(), std::strerror(errno));
         return;
@@ -143,13 +143,13 @@ void VisualizerService::spawn_locked() {
 
     int sv[2];
     if (::socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, sv) != 0) {
-        std::fprintf(stderr, "keeby: visualizer socketpair failed: %s\n", std::strerror(errno));
+        std::fprintf(stderr, "takt: visualizer socketpair failed: %s\n", std::strerror(errno));
         return;
     }
 
     const pid_t pid = ::fork();
     if (pid < 0) {
-        std::fprintf(stderr, "keeby: visualizer fork failed: %s\n", std::strerror(errno));
+        std::fprintf(stderr, "takt: visualizer fork failed: %s\n", std::strerror(errno));
         ::close(sv[0]);
         ::close(sv[1]);
         return;
@@ -272,4 +272,4 @@ void VisualizerService::sender_loop(std::stop_token stoken, pid_t pid, int fd) {
     if (dead) child_alive_.store(false, std::memory_order_relaxed);
 }
 
-} // namespace keeby
+} // namespace takt

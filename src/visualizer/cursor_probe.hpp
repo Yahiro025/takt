@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure decision policy for keeby-visualizer's absolute-cursor-position
+// Pure decision policy for takt-visualizer's absolute-cursor-position
 // probe (see viz_app.cpp): flipping the overlay's input region open for a
 // moment lets niri deliver a real wl_pointer.enter with an exact
 // surface-local position (niri re-hit-tests pointer focus every event-loop
@@ -27,7 +27,7 @@
 
 #include <cstdint>
 
-namespace keeby::viz {
+namespace takt::viz {
 
 inline constexpr int64_t kProbeMinContinuousMs = 60;      // motion must flow this long, unbroken, before probing
 inline constexpr int64_t kProbeGapResetMs = 50;            // an inter-message gap >= this restarts continuity
@@ -78,4 +78,4 @@ private:
     int64_t probe_started_ms_ = 0;
 };
 
-} // namespace keeby::viz
+} // namespace takt::viz

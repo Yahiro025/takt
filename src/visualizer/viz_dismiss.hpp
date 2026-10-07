@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure state machine deciding whether keeby-visualizer's panel should be
+// Pure state machine deciding whether takt-visualizer's panel should be
 // visible, from key up/down events plus a periodic tick -- no GTK/timer
 // dependency, so it's directly unit-testable (tests/visualizer_test.cpp).
 // The panel shows on any key activity (even a key outside the layout table,
@@ -12,7 +12,7 @@
 #include <cstdint>
 #include <unordered_set>
 
-namespace keeby::viz {
+namespace takt::viz {
 
 class DismissTimer {
 public:
@@ -60,4 +60,4 @@ private:
     bool visible_ = false;
 };
 
-} // namespace keeby::viz
+} // namespace takt::viz

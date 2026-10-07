@@ -1,4 +1,4 @@
-// Unit tests for keeby-visualizer's pure logic: the layout table, message
+// Unit tests for takt-visualizer's pure logic: the layout table, message
 // validation, the dismiss-timer state machine, position<->anchor mapping,
 // the cursor estimator, the spring/tilt, and the ripple effect. No
 // display, no D-Bus, no GTK.
@@ -21,7 +21,7 @@
 #include <set>
 #include <vector>
 
-using namespace keeby::viz;
+using namespace takt::viz;
 using namespace std::chrono;
 
 namespace {

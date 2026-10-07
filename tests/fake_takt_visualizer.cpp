@@ -1,4 +1,4 @@
-// Test-only fake keeby-visualizer. Pointed to via KEEBY_VISUALIZER_PATH so
+// Test-only fake takt-visualizer. Pointed to via TAKT_VISUALIZER_PATH so
 // VisualizerService's real fork/execv/socketpair/IPC path is exercised
 // without a real overlay window. Records every VizMessage it receives as a
 // text line to $FAKE_VISUALIZER_OUTPUT (append mode, line-buffered flush
@@ -25,16 +25,16 @@
 namespace {
 constexpr int kIpcFd = 3;
 
-void log_message(FILE* out, const keeby::viz::VizMessage& m) {
-    if (m.type == static_cast<uint8_t>(keeby::viz::MessageType::Config)) {
+void log_message(FILE* out, const takt::viz::VizMessage& m) {
+    if (m.type == static_cast<uint8_t>(takt::viz::MessageType::Config)) {
         std::fprintf(out, "config %s %u speed=%u\n",
-                      keeby::viz::to_string(static_cast<keeby::viz::Position>(m.position)), m.dismiss_ms,
+                      takt::viz::to_string(static_cast<takt::viz::Position>(m.position)), m.dismiss_ms,
                       m.reserved);
-    } else if (m.type == static_cast<uint8_t>(keeby::viz::MessageType::Key)) {
+    } else if (m.type == static_cast<uint8_t>(takt::viz::MessageType::Key)) {
         std::fprintf(out, "key %s %u\n", m.kind == 1 ? "down" : "up", m.code);
-    } else if (m.type == static_cast<uint8_t>(keeby::viz::MessageType::Motion)) {
+    } else if (m.type == static_cast<uint8_t>(takt::viz::MessageType::Motion)) {
         std::fprintf(out, "motion %s %d %d\n", m.kind == 1 ? "touchpad" : "mouse",
-                      keeby::viz::motion_dx(m), keeby::viz::motion_dy(m));
+                      takt::viz::motion_dx(m), takt::viz::motion_dy(m));
     } else {
         std::fprintf(out, "unknown %u\n", m.type);
     }
@@ -56,11 +56,11 @@ int main() {
 
     const int limit = (mode == "die_after_2") ? 2 : -1;
     int key_count = 0;
-    keeby::viz::VizMessage m{};
+    takt::viz::VizMessage m{};
     ssize_t n;
     while ((n = recv(kIpcFd, &m, sizeof m, 0)) == static_cast<ssize_t>(sizeof m)) {
         log_message(out, m);
-        if (limit > 0 && m.type == static_cast<uint8_t>(keeby::viz::MessageType::Key) && ++key_count >= limit) break;
+        if (limit > 0 && m.type == static_cast<uint8_t>(takt::viz::MessageType::Key) && ++key_count >= limit) break;
     }
     if (out != stdout) std::fclose(out);
     if (limit > 0 && key_count >= limit) return 0; // die_after_2: exit now, simulating a crash

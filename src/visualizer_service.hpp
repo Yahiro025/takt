@@ -10,7 +10,7 @@
 #include "pointer_event.hpp"
 #include "visualizer_wire.hpp"
 
-namespace keeby {
+namespace takt {
 
 // Per-kind pending delta the sender couldn't forward yet (send() hit
 // EAGAIN: the socket is full because the child isn't draining it fast
@@ -31,11 +31,11 @@ struct MotionCarry {
     }
 };
 
-// Owns the unprivileged parent side of KEEBY's own private boundary to
-// keeby-visualizer (the floating on-screen keyboard overlay): spawns it as
+// Owns the unprivileged parent side of TAKT's own private boundary to
+// takt-visualizer (the floating on-screen keyboard overlay): spawns it as
 // a child process over a private socketpair(AF_UNIX, SOCK_SEQPACKET |
 // SOCK_CLOEXEC) dup2'd to fd 3 (fork+execv, argv only, no shell -- same
-// shape as InputCapture's boundary to keeby-inputd; see
+// shape as InputCapture's boundary to takt-inputd; see
 // docs/006-step-2.5-security-permissions.md and docs/013-visualizer.md).
 //
 // Security: only key events (kind/code) and config (position/dismiss_ms)
@@ -124,4 +124,4 @@ private:
     pid_t helper_pid_ = -1;
 };
 
-} // namespace keeby
+} // namespace takt

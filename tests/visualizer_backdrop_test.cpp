@@ -1,4 +1,4 @@
-// Backdrop transparency regression for keeby-visualizer: headless GSK
+// Backdrop transparency regression for takt-visualizer: headless GSK
 // render-node check under a private gtk4-broadwayd display. Without the
 // shipped CSS the theme paints an opaque full-surface color node (the
 // reported dark rectangle); with it that node is gone and the painted
@@ -139,9 +139,9 @@ GtkWidget* make_window(bool with_css) {
     if (with_css) {
         GtkCssProvider* probe = gtk_css_provider_new();
         g_signal_connect(probe, "parsing-error", G_CALLBACK(on_parse_error), nullptr);
-        gtk_css_provider_load_from_string(probe, keeby::viz::kBackdropCss);
+        gtk_css_provider_load_from_string(probe, takt::viz::kBackdropCss);
         g_object_unref(probe);
-        keeby::viz::apply_backdrop_style(window, area);
+        takt::viz::apply_backdrop_style(window, area);
     }
     gtk_window_present(GTK_WINDOW(window));
     return window;
@@ -226,7 +226,7 @@ int main() {
     }
     g_free(broadwayd);
 
-    std::string runtime_tmpl = std::string(g_get_tmp_dir()) + "/keeby-backdrop-test-XXXXXX";
+    std::string runtime_tmpl = std::string(g_get_tmp_dir()) + "/takt-backdrop-test-XXXXXX";
     if (!mkdtemp(runtime_tmpl.data())) {
         std::perror("mkdtemp");
         return 1;

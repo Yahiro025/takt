@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure critically-damped spring for keeby-visualizer's position smoothing,
+// Pure critically-damped spring for takt-visualizer's position smoothing,
 // plus a velocity -> tilt-angle mapping for the 3D-tilt effect. GTK-free,
 // unit-tested (tests/visualizer_test.cpp).
 //
@@ -19,7 +19,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace keeby::viz {
+namespace takt::viz {
 
 class Spring1D {
 public:
@@ -68,4 +68,4 @@ inline Tilt tilt_from_velocity(double vx_px_s, double vy_px_s) {
     return {clamp_deg(vy_px_s * kGain), clamp_deg(-vx_px_s * kGain)};
 }
 
-} // namespace keeby::viz
+} // namespace takt::viz

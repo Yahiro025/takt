@@ -1,25 +1,25 @@
-// Transparent full-output backdrop for keeby-visualizer: the overlay is
+// Transparent full-output backdrop for takt-visualizer: the overlay is
 // one layer-shell surface spanning the whole output, so the window and its
 // drawing area opt out of every themed background, image and shadow; only
-// the painted panel stays visible. Class-scoped (keeby-viz-*) to never
+// the painted panel stays visible. Class-scoped (takt-viz-*) to never
 // affect other GTK apps; installed at APPLICATION priority like src/ui/app.cpp.
 
 #pragma once
 
 #include <gtk/gtk.h>
 
-namespace keeby::viz {
+namespace takt::viz {
 
-inline constexpr const char* kBackdropWindowClass = "keeby-viz-window";
-inline constexpr const char* kBackdropCanvasClass = "keeby-viz-canvas";
+inline constexpr const char* kBackdropWindowClass = "takt-viz-window";
+inline constexpr const char* kBackdropCanvasClass = "takt-viz-canvas";
 
 inline constexpr const char* kBackdropCss =
-    "window.keeby-viz-window, window.keeby-viz-window decoration {\n"
+    "window.takt-viz-window, window.takt-viz-window decoration {\n"
     "  background-color: transparent;\n"
     "  background-image: none;\n"
     "  box-shadow: none;\n"
     "}\n"
-    ".keeby-viz-window drawingarea, drawingarea.keeby-viz-canvas {\n"
+    ".takt-viz-window drawingarea, drawingarea.takt-viz-canvas {\n"
     "  background-color: transparent;\n"
     "  background-image: none;\n"
     "}\n";
@@ -34,4 +34,4 @@ inline void apply_backdrop_style(GtkWidget* window, GtkWidget* area) {
     g_object_unref(provider);
 }
 
-}  // namespace keeby::viz
+}  // namespace takt::viz

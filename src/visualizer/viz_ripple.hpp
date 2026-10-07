@@ -11,7 +11,7 @@
 #include <array>
 #include <cmath>
 
-namespace keeby::viz {
+namespace takt::viz {
 
 inline constexpr int kMaxRipples = 16;
 inline constexpr double kRippleDurationMs = 400.0;      // ~350-450ms per the brief
@@ -86,4 +86,4 @@ private:
     std::array<Ripple, kMaxRipples> ripples_{};
 };
 
-} // namespace keeby::viz
+} // namespace takt::viz

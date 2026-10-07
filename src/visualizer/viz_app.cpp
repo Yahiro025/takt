@@ -1,7 +1,7 @@
-// keeby-visualizer: the floating on-screen-keyboard overlay. Spawned by the
+// takt-visualizer: the floating on-screen-keyboard overlay. Spawned by the
 // engine with a private SOCK_SEQPACKET socket on fd 3 (see
 // ../visualizer_wire.hpp); reads key/motion/config datagrams and renders a
-// compact, Keeby-styled keyboard panel via gtk4-layer-shell, never taking
+// compact, Takt-styled keyboard panel via gtk4-layer-shell, never taking
 // keyboard focus or intercepting clicks. See docs/013-visualizer-app.md.
 //
 // One full-output transparent layer-shell surface (anchored to all four
@@ -48,7 +48,7 @@
 #include "viz_spring.hpp"
 #include "../visualizer_wire.hpp"
 
-using namespace keeby::viz;
+using namespace takt::viz;
 using namespace std::chrono;
 
 namespace {
@@ -600,7 +600,7 @@ gboolean on_surface_event_hook(GSignalInvocationHint*, guint n_param_values, con
     s->anchor_time_ms = steady_ms(steady_clock::now());
     if (!s->logged_first_anchor) { // one line, no coordinates, only on the first success per process
         s->logged_first_anchor = true;
-        std::fprintf(stderr, "keeby-visualizer: cursor anchored\n");
+        std::fprintf(stderr, "takt-visualizer: cursor anchored\n");
     }
     return TRUE; // keep the hook installed for subsequent probes
 }
@@ -748,14 +748,14 @@ bool validate_fd3() {
 
 int main() {
     if (!validate_fd3()) {
-        std::fprintf(stderr, "keeby-visualizer: fd 3 is not a SOCK_SEQPACKET AF_UNIX socket\n");
+        std::fprintf(stderr, "takt-visualizer: fd 3 is not a SOCK_SEQPACKET AF_UNIX socket\n");
         return 1;
     }
     fcntl(3, F_SETFL, fcntl(3, F_GETFL, 0) | O_NONBLOCK);
 
     gtk_init();
     if (!gtk_layer_is_supported()) {
-        std::fprintf(stderr, "keeby-visualizer: compositor has no zwlr-layer-shell support\n");
+        std::fprintf(stderr, "takt-visualizer: compositor has no zwlr-layer-shell support\n");
         return 1;
     }
 
@@ -769,7 +769,7 @@ int main() {
 
     state.window = gtk_window_new();
     gtk_layer_init_for_window(GTK_WINDOW(state.window));
-    gtk_layer_set_namespace(GTK_WINDOW(state.window), "keeby-visualizer");
+    gtk_layer_set_namespace(GTK_WINDOW(state.window), "takt-visualizer");
     gtk_layer_set_layer(GTK_WINDOW(state.window), GTK_LAYER_SHELL_LAYER_OVERLAY);
     gtk_layer_set_keyboard_mode(GTK_WINDOW(state.window), GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
     gtk_layer_set_exclusive_zone(GTK_WINDOW(state.window), 0);

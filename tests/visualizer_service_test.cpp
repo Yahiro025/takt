@@ -17,7 +17,7 @@
 
 #include <unistd.h>
 
-using namespace keeby;
+using namespace takt;
 using Clock = std::chrono::steady_clock;
 namespace fs = std::filesystem;
 
@@ -25,7 +25,7 @@ namespace {
 
 fs::path make_output_path(const char* tag) {
     fs::path p = fs::temp_directory_path() /
-                 (std::string("keeby_viz_test_") + tag + "_" + std::to_string(::getpid()) + ".log");
+                 (std::string("takt_viz_test_") + tag + "_" + std::to_string(::getpid()) + ".log");
     std::ofstream(p, std::ios::trunc); // create/truncate
     return p;
 }
@@ -339,7 +339,7 @@ int main() {
 
     // 10. Pure-logic test for MotionCarry (visualizer_service.hpp): a
     // sample that couldn't be sent (simulated EAGAIN -- a real
-    // stalled-then-resumed reader would need a fake_keeby_visualizer stall
+    // stalled-then-resumed reader would need a fake_takt_visualizer stall
     // mode that doesn't exist yet) is never lost -- it stays carried and
     // the next add() lands on top of it, until something clears it (a
     // successful send, in the real sender_loop). Per-kind independence

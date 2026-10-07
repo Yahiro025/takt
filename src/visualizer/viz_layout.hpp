@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure, GTK-free key layout table for keeby-visualizer's compact 60%-style
+// Pure, GTK-free key layout table for takt-visualizer's compact 60%-style
 // panel (see docs/013-visualizer-app.md for the reference image and unit
 // grid). Coordinates are in "key units" (1u = one standard keycap incl. its
 // gap) so the renderer can multiply by whatever pixel-per-unit size it likes
@@ -12,7 +12,7 @@
 #include <cstdint>
 #include <linux/input-event-codes.h>
 
-namespace keeby::viz {
+namespace takt::viz {
 
 // A handful of keys (backspace, arrows) render as a drawn glyph instead of
 // a text legend -- Unicode arrows/backspace pictograms rendered as tofu
@@ -85,4 +85,4 @@ inline constexpr const KeyRect* find_key(uint16_t code) {
     return nullptr;
 }
 
-} // namespace keeby::viz
+} // namespace takt::viz
