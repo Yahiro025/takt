@@ -2,7 +2,7 @@
 
 #include <utility>
 
-namespace keeby {
+namespace takt {
 namespace {
 constexpr const char* kMenuInterface = "com.canonical.dbusmenu";
 constexpr const char* kIdNotFoundError = "com.canonical.dbusmenu.Error.IdNotFound";
@@ -215,4 +215,4 @@ std::tuple<std::vector<int32_t>, std::vector<int32_t>> DBusMenu::about_to_show_g
     return {updates_needed, errors};
 }
 
-} // namespace keeby
+} // namespace takt

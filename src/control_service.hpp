@@ -12,7 +12,7 @@
 
 #include "visualizer_wire.hpp"
 
-namespace keeby {
+namespace takt {
 
 struct ControlState {
     bool enabled;
@@ -46,7 +46,7 @@ struct ControlHandlers {
     // Floating on-screen keyboard visualizer (docs/013-visualizer.md).
     // set_visualizer_position/set_visualizer_dismiss receive an
     // already-validated/clamped value: ControlService itself rejects an
-    // unknown position string with org.keeby.Error.InvalidArgument before
+    // unknown position string with org.takt.Error.InvalidArgument before
     // ever calling the handler, and the dismiss_ms handler is expected to
     // clamp (mirrors set_volume/set_stereo_width's "callee clamps" contract).
     std::function<VisualizerState()> get_visualizer;
@@ -56,7 +56,7 @@ struct ControlHandlers {
     std::function<void(double)> set_visualizer_follow_speed; // callee clamps to [0.1, 4.0]
 };
 
-// Exposes org.keeby.Control1 at /org/keeby/Keeby on an existing connection.
+// Exposes org.takt.Control1 at /org/takt/Takt on an existing connection.
 // Does not own or drive the connection's event loop (mirrors DBusMenu's
 // contract in dbus_menu.hpp). Handlers run on the connection's event-loop
 // thread; any exception a handler throws is turned into a D-Bus error
@@ -70,7 +70,7 @@ public:
     ControlService(const ControlService&) = delete;
     ControlService& operator=(const ControlService&) = delete;
 
-    // Emits StateChanged() on org.keeby.Control1. Called by main() after any
+    // Emits StateChanged() on org.takt.Control1. Called by main() after any
     // state-changing action from any source (tray click/scroll/menu, a
     // Control1 setter, a profile switch) so an open settings window can
     // refresh live. Best-effort: never throws.
@@ -84,11 +84,11 @@ private:
 // Requests `name` on `connection` with no queueing. Returns false when
 // another process already owns the name; any other requestName failure
 // propagates as sdbus::Error.
-bool acquire_instance_name(sdbus::IConnection& connection, const std::string& name = "org.keeby.Keeby");
+bool acquire_instance_name(sdbus::IConnection& connection, const std::string& name = "org.takt.Takt");
 
-// `keeby ctl <command> [args]` client: makes one call against `bus_name`
-// and returns the process exit code (0 ok, 1 call failed, 2 KEEBY not
+// `takt ctl <command> [args]` client: makes one call against `bus_name`
+// and returns the process exit code (0 ok, 1 call failed, 2 TAKT not
 // running, 64 usage error). Prints results to stdout, errors to stderr.
-int run_ctl(const std::vector<std::string>& args, const std::string& bus_name = "org.keeby.Keeby");
+int run_ctl(const std::vector<std::string>& args, const std::string& bus_name = "org.takt.Takt");
 
-} // namespace keeby
+} // namespace takt

@@ -10,10 +10,10 @@
 // bus nor a real engine -- unlike dbus_menu_test/control_service_test, it
 // always runs.
 namespace {
-using keeby::MenuItem;
-using keeby::PackInfo;
-using keeby::TrayActions;
-using keeby::TrayMenuState;
+using takt::MenuItem;
+using takt::PackInfo;
+using takt::TrayActions;
+using takt::TrayMenuState;
 
 const MenuItem* find(const std::vector<MenuItem>& items, int32_t id) {
     for (const auto& item : items) {
@@ -34,67 +34,67 @@ TrayMenuState make_state(float volume, float width, std::string profile, std::ve
 }
 
 void test_sound_on_checkbox() {
-    auto on = keeby::build_tray_menu(make_state(1.0f, 1.0f, "default", {{"default", "Default", {}}}));
-    const MenuItem* sound = find(on, keeby::kTrayIdSoundOn);
+    auto on = takt::build_tray_menu(make_state(1.0f, 1.0f, "default", {{"default", "Default", {}}}));
+    const MenuItem* sound = find(on, takt::kTrayIdSoundOn);
     assert(sound && sound->kind == MenuItem::Kind::Checkmark);
     assert(sound->label == "Sound on");
     assert(sound->checked);
 
     auto off_state = make_state(1.0f, 1.0f, "default", {{"default", "Default", {}}});
     off_state.enabled = false;
-    auto off = keeby::build_tray_menu(off_state);
-    assert(!find(off, keeby::kTrayIdSoundOn)->checked);
+    auto off = takt::build_tray_menu(off_state);
+    assert(!find(off, takt::kTrayIdSoundOn)->checked);
 }
 
 void test_volume_presets_exact_near_far() {
-    auto exact = keeby::build_tray_menu(make_state(0.50f, 1.0f, "default", {{"default", "Default", {}}}));
-    const MenuItem* menu = find(exact, keeby::kTrayIdVolumeMenu);
+    auto exact = takt::build_tray_menu(make_state(0.50f, 1.0f, "default", {{"default", "Default", {}}}));
+    const MenuItem* menu = find(exact, takt::kTrayIdVolumeMenu);
     assert(menu && menu->label == "Volume: 50%");
     for (const auto& child : menu->children) assert(child.kind == MenuItem::Kind::Radio);
-    assert(find(exact, keeby::kTrayIdVolume50)->checked);
-    assert(!find(exact, keeby::kTrayIdVolume25)->checked);
-    assert(!find(exact, keeby::kTrayIdVolume75)->checked);
-    assert(!find(exact, keeby::kTrayIdVolume100)->checked);
+    assert(find(exact, takt::kTrayIdVolume50)->checked);
+    assert(!find(exact, takt::kTrayIdVolume25)->checked);
+    assert(!find(exact, takt::kTrayIdVolume75)->checked);
+    assert(!find(exact, takt::kTrayIdVolume100)->checked);
 
     // 0.51 is within the 0.025 tolerance of the 0.50 preset.
-    auto near = keeby::build_tray_menu(make_state(0.51f, 1.0f, "default", {{"default", "Default", {}}}));
-    assert(find(near, keeby::kTrayIdVolume50)->checked);
+    auto near = takt::build_tray_menu(make_state(0.51f, 1.0f, "default", {{"default", "Default", {}}}));
+    assert(find(near, takt::kTrayIdVolume50)->checked);
 
     // 0.60 is outside tolerance of every preset: none should be checked.
-    auto far = keeby::build_tray_menu(make_state(0.60f, 1.0f, "default", {{"default", "Default", {}}}));
-    assert(!find(far, keeby::kTrayIdVolume50)->checked);
-    assert(!find(far, keeby::kTrayIdVolume75)->checked);
+    auto far = takt::build_tray_menu(make_state(0.60f, 1.0f, "default", {{"default", "Default", {}}}));
+    assert(!find(far, takt::kTrayIdVolume50)->checked);
+    assert(!find(far, takt::kTrayIdVolume75)->checked);
 }
 
 void test_width_presets_exact_near_far() {
-    auto exact = keeby::build_tray_menu(make_state(1.0f, 1.5f, "default", {{"default", "Default", {}}}));
-    const MenuItem* menu = find(exact, keeby::kTrayIdWidthMenu);
+    auto exact = takt::build_tray_menu(make_state(1.0f, 1.5f, "default", {{"default", "Default", {}}}));
+    const MenuItem* menu = find(exact, takt::kTrayIdWidthMenu);
     assert(menu && menu->label == "Stereo width: 150%");
     for (const auto& child : menu->children) assert(child.kind == MenuItem::Kind::Radio);
-    assert(find(exact, keeby::kTrayIdWidthWide)->checked);
-    assert(!find(exact, keeby::kTrayIdWidthNormal)->checked);
+    assert(find(exact, takt::kTrayIdWidthWide)->checked);
+    assert(!find(exact, takt::kTrayIdWidthNormal)->checked);
 
-    auto near = keeby::build_tray_menu(make_state(1.0f, 1.51f, "default", {{"default", "Default", {}}}));
-    assert(find(near, keeby::kTrayIdWidthWide)->checked);
+    auto near = takt::build_tray_menu(make_state(1.0f, 1.51f, "default", {{"default", "Default", {}}}));
+    assert(find(near, takt::kTrayIdWidthWide)->checked);
 
-    auto far = keeby::build_tray_menu(make_state(1.0f, 1.2f, "default", {{"default", "Default", {}}}));
-    assert(!find(far, keeby::kTrayIdWidthWide)->checked);
-    assert(!find(far, keeby::kTrayIdWidthNormal)->checked);
+    auto far = takt::build_tray_menu(make_state(1.0f, 1.2f, "default", {{"default", "Default", {}}}));
+    assert(!find(far, takt::kTrayIdWidthWide)->checked);
+    assert(!find(far, takt::kTrayIdWidthNormal)->checked);
 }
 
 void test_switch_menu_default_and_fetch_hint() {
     // Only "default" installed: labeled "Default (built-in)", no brand
     // headers, and the fetch hint appears (single-profile case, unchanged).
     std::vector<PackInfo> only_default = {{"default", "Default", {}}};
-    auto default_only = keeby::build_tray_menu(make_state(1.0f, 1.0f, "default", only_default));
-    const MenuItem* menu = find(default_only, keeby::kTrayIdSwitchMenu);
+    auto default_only = takt::build_tray_menu(make_state(1.0f, 1.0f, "default", only_default));
+    const MenuItem* menu = find(default_only, takt::kTrayIdSwitchMenu);
     assert(menu && menu->label == "Switches: Default (built-in)");
     assert(menu->children.size() == 2);  // "Default (built-in)" radio + the disabled hint
     assert(menu->children[0].label == "Default (built-in)" && menu->children[0].checked);
     assert(menu->children[0].kind == MenuItem::Kind::Radio);
-    const MenuItem* hint = find(default_only, keeby::kTrayIdFetchHint);
+    const MenuItem* hint = find(default_only, takt::kTrayIdFetchHint);
     assert(hint && !hint->enabled);
-    assert(hint->label == "More sounds: run keeby-fetch-packs");
+    assert(hint->label == "More sounds: run takt-fetch-packs");
 }
 
 void test_switch_menu_brand_grouping() {
@@ -107,8 +107,8 @@ void test_switch_menu_brand_grouping() {
         {"holy-panda", "Holy Panda", {}},      // index 3
         {"nk-cream", "NK Cream", {}},          // index 4
     };
-    auto items = keeby::build_tray_menu(make_state(1.0f, 1.0f, "cherry-red", profiles));
-    const MenuItem* menu = find(items, keeby::kTrayIdSwitchMenu);
+    auto items = takt::build_tray_menu(make_state(1.0f, 1.0f, "cherry-red", profiles));
+    const MenuItem* menu = find(items, takt::kTrayIdSwitchMenu);
     assert(menu && menu->label == "Switches: Cherry MX Red");
 
     // Expected order: Default (built-in), [Cherry header, Blue, Red],
@@ -124,69 +124,69 @@ void test_switch_menu_brand_grouping() {
     assert(menu->children[4].label == "Other" && !menu->children[4].enabled);
     assert(menu->children[5].label == "Holy Panda");
     assert(menu->children[6].label == "NK Cream");
-    assert(find(items, keeby::kTrayIdFetchHint) == nullptr);
+    assert(find(items, takt::kTrayIdFetchHint) == nullptr);
 
     // Ids still address the ORIGINAL profiles[] index, not a group-local one
     // (dispatch_tray_menu_click resolves via that index) -- e.g. "Cherry MX
     // Red" is profiles[2], so its id must be kTrayIdProfileBase + 2 even
     // though it's sorted after "Cherry MX Blue" (profiles[1]) in the menu.
-    assert(menu->children[3].id == keeby::kTrayIdProfileBase + 2);
-    assert(menu->children[2].id == keeby::kTrayIdProfileBase + 1);
+    assert(menu->children[3].id == takt::kTrayIdProfileBase + 2);
+    assert(menu->children[2].id == takt::kTrayIdProfileBase + 1);
 }
 
 void test_separator_settings_and_quit() {
-    auto items = keeby::build_tray_menu(make_state(1.0f, 1.0f, "default", {{"default", "Default", {}}}));
-    const MenuItem* sep = find(items, keeby::kTrayIdSeparator);
+    auto items = takt::build_tray_menu(make_state(1.0f, 1.0f, "default", {{"default", "Default", {}}}));
+    const MenuItem* sep = find(items, takt::kTrayIdSeparator);
     assert(sep && sep->kind == MenuItem::Kind::Separator);
-    const MenuItem* settings = find(items, keeby::kTrayIdSettings);
+    const MenuItem* settings = find(items, takt::kTrayIdSettings);
     assert(settings && settings->label == "Settings…" && settings->kind == MenuItem::Kind::Standard);
-    const MenuItem* quit = find(items, keeby::kTrayIdQuit);
+    const MenuItem* quit = find(items, takt::kTrayIdQuit);
     assert(quit && quit->label == "Quit" && quit->kind == MenuItem::Kind::Standard);
 
     // Keeby's order: Control (sound on, volume), Configure (switches, width,
     // visualizer + its position submenu), App (settings, quit) -- top level,
     // ignoring each submenu's own children.
-    assert(items[0].id == keeby::kTrayIdSoundOn);
-    assert(items[1].id == keeby::kTrayIdVolumeMenu);
-    assert(items[2].id == keeby::kTrayIdSwitchMenu);
-    assert(items[3].id == keeby::kTrayIdWidthMenu);
-    assert(items[4].id == keeby::kTrayIdVisualizer);
-    assert(items[5].id == keeby::kTrayIdVisualizerPositionMenu);
-    assert(items[6].id == keeby::kTrayIdSeparator);
-    assert(items[7].id == keeby::kTrayIdSettings);
-    assert(items[8].id == keeby::kTrayIdQuit);
+    assert(items[0].id == takt::kTrayIdSoundOn);
+    assert(items[1].id == takt::kTrayIdVolumeMenu);
+    assert(items[2].id == takt::kTrayIdSwitchMenu);
+    assert(items[3].id == takt::kTrayIdWidthMenu);
+    assert(items[4].id == takt::kTrayIdVisualizer);
+    assert(items[5].id == takt::kTrayIdVisualizerPositionMenu);
+    assert(items[6].id == takt::kTrayIdSeparator);
+    assert(items[7].id == takt::kTrayIdSettings);
+    assert(items[8].id == takt::kTrayIdQuit);
 }
 
 void test_visualizer_checkmark_and_position_submenu() {
     auto state = make_state(1.0f, 1.0f, "default", {{"default", "Default", {}}});
     state.visualizer_enabled = true;
     state.visualizer_position = "bottom-center";
-    auto on = keeby::build_tray_menu(state);
-    const MenuItem* viz = find(on, keeby::kTrayIdVisualizer);
+    auto on = takt::build_tray_menu(state);
+    const MenuItem* viz = find(on, takt::kTrayIdVisualizer);
     assert(viz && viz->kind == MenuItem::Kind::Checkmark && viz->label == "Visualizer" && viz->checked);
 
-    const MenuItem* pos_menu = find(on, keeby::kTrayIdVisualizerPositionMenu);
+    const MenuItem* pos_menu = find(on, takt::kTrayIdVisualizerPositionMenu);
     assert(pos_menu && pos_menu->label == "Position" && pos_menu->children.size() == 7);
     for (const auto& child : pos_menu->children) assert(child.kind == MenuItem::Kind::Radio);
-    assert(find(on, keeby::kTrayIdVisualizerPosBottomCenter)->checked);
-    assert(!find(on, keeby::kTrayIdVisualizerPosTopLeft)->checked);
-    assert(!find(on, keeby::kTrayIdVisualizerPosTopCenter)->checked);
-    assert(!find(on, keeby::kTrayIdVisualizerPosTopRight)->checked);
-    assert(!find(on, keeby::kTrayIdVisualizerPosBottomLeft)->checked);
-    assert(!find(on, keeby::kTrayIdVisualizerPosBottomRight)->checked);
-    assert(!find(on, keeby::kTrayIdVisualizerPosFollowCursor)->checked);
+    assert(find(on, takt::kTrayIdVisualizerPosBottomCenter)->checked);
+    assert(!find(on, takt::kTrayIdVisualizerPosTopLeft)->checked);
+    assert(!find(on, takt::kTrayIdVisualizerPosTopCenter)->checked);
+    assert(!find(on, takt::kTrayIdVisualizerPosTopRight)->checked);
+    assert(!find(on, takt::kTrayIdVisualizerPosBottomLeft)->checked);
+    assert(!find(on, takt::kTrayIdVisualizerPosBottomRight)->checked);
+    assert(!find(on, takt::kTrayIdVisualizerPosFollowCursor)->checked);
 
     state.visualizer_position = "follow-cursor";
-    auto follow = keeby::build_tray_menu(state);
-    assert(find(follow, keeby::kTrayIdVisualizerPosFollowCursor)->checked);
-    assert(!find(follow, keeby::kTrayIdVisualizerPosBottomCenter)->checked);
+    auto follow = takt::build_tray_menu(state);
+    assert(find(follow, takt::kTrayIdVisualizerPosFollowCursor)->checked);
+    assert(!find(follow, takt::kTrayIdVisualizerPosBottomCenter)->checked);
 
     state.visualizer_enabled = false;
     state.visualizer_position = "top-left";
-    auto off = keeby::build_tray_menu(state);
-    assert(!find(off, keeby::kTrayIdVisualizer)->checked);
-    assert(find(off, keeby::kTrayIdVisualizerPosTopLeft)->checked);
-    assert(!find(off, keeby::kTrayIdVisualizerPosBottomCenter)->checked);
+    auto off = takt::build_tray_menu(state);
+    assert(!find(off, takt::kTrayIdVisualizer)->checked);
+    assert(find(off, takt::kTrayIdVisualizerPosTopLeft)->checked);
+    assert(!find(off, takt::kTrayIdVisualizerPosBottomCenter)->checked);
 }
 
 struct RecordedActions {
@@ -218,19 +218,19 @@ void test_dispatch_basic_actions() {
     RecordedActions rec;
     auto actions = make_actions(rec);
 
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdSoundOn, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdSoundOn, profiles, actions);
     assert(rec.toggle_calls == 1);
 
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVolume75, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVolume75, profiles, actions);
     assert(rec.volume == 0.75f);
 
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdWidthNarrow, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdWidthNarrow, profiles, actions);
     assert(rec.width == 0.5f);
 
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdSettings, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdSettings, profiles, actions);
     assert(rec.open_settings_calls == 1);
 
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdQuit, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdQuit, profiles, actions);
     assert(rec.quit_calls == 1);
 }
 
@@ -239,22 +239,22 @@ void test_dispatch_visualizer_actions() {
     RecordedActions rec;
     auto actions = make_actions(rec);
 
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVisualizer, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVisualizer, profiles, actions);
     assert(rec.toggle_visualizer_calls == 1);
 
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVisualizerPosTopLeft, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVisualizerPosTopLeft, profiles, actions);
     assert(rec.visualizer_position == "top-left");
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVisualizerPosTopCenter, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVisualizerPosTopCenter, profiles, actions);
     assert(rec.visualizer_position == "top-center");
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVisualizerPosTopRight, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVisualizerPosTopRight, profiles, actions);
     assert(rec.visualizer_position == "top-right");
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVisualizerPosBottomLeft, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVisualizerPosBottomLeft, profiles, actions);
     assert(rec.visualizer_position == "bottom-left");
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVisualizerPosBottomCenter, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVisualizerPosBottomCenter, profiles, actions);
     assert(rec.visualizer_position == "bottom-center");
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVisualizerPosBottomRight, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVisualizerPosBottomRight, profiles, actions);
     assert(rec.visualizer_position == "bottom-right");
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVisualizerPosFollowCursor, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVisualizerPosFollowCursor, profiles, actions);
     assert(rec.visualizer_position == "follow-cursor");
 }
 
@@ -263,14 +263,14 @@ void test_dispatch_ignores_non_actionable_ids() {
     RecordedActions rec;
     auto actions = make_actions(rec);
 
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVolumeMenu, profiles, actions);  // submenu container
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdWidthMenu, profiles, actions);
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdSwitchMenu, profiles, actions);
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdVisualizerPositionMenu, profiles, actions);  // submenu container
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdSeparator, profiles, actions);
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdFetchHint, profiles, actions);  // disabled hint
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdBrandHeaderBase, profiles, actions);  // disabled brand header
-    keeby::dispatch_tray_menu_click(9999, profiles, actions);                    // unknown id
+    takt::dispatch_tray_menu_click(takt::kTrayIdVolumeMenu, profiles, actions);  // submenu container
+    takt::dispatch_tray_menu_click(takt::kTrayIdWidthMenu, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdSwitchMenu, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdVisualizerPositionMenu, profiles, actions);  // submenu container
+    takt::dispatch_tray_menu_click(takt::kTrayIdSeparator, profiles, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdFetchHint, profiles, actions);  // disabled hint
+    takt::dispatch_tray_menu_click(takt::kTrayIdBrandHeaderBase, profiles, actions);  // disabled brand header
+    takt::dispatch_tray_menu_click(9999, profiles, actions);                    // unknown id
 
     assert(rec.toggle_calls == 0 && rec.volume == -1.0f && rec.width == -1.0f && rec.profile.empty() &&
            rec.open_settings_calls == 0 && rec.quit_calls == 0);
@@ -285,12 +285,12 @@ void test_dispatch_profile_click_uses_build_time_snapshot() {
     RecordedActions rec;
     auto actions = make_actions(rec);
 
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdProfileBase + 1, built_from, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdProfileBase + 1, built_from, actions);
     assert(rec.profile == "clicky");
 
     rec.profile.clear();
     std::vector<PackInfo> changed_live_list = {{"clicky", "Clicky", {}}};  // index 1 no longer exists here
-    keeby::dispatch_tray_menu_click(keeby::kTrayIdProfileBase + 1, changed_live_list, actions);
+    takt::dispatch_tray_menu_click(takt::kTrayIdProfileBase + 1, changed_live_list, actions);
     assert(rec.profile.empty());  // ignored rather than guessing at a stale index
 }
 

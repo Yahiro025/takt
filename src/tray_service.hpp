@@ -11,7 +11,7 @@
 #include "sound_pack.hpp"
 #include "visualizer_wire.hpp"
 
-namespace keeby {
+namespace takt {
 
 class EngineController;
 
@@ -77,7 +77,7 @@ struct TrayActions {
     std::function<void(const std::string&)> set_profile;
     std::function<void()> toggle_visualizer;
     std::function<void(const std::string&)> set_visualizer_position;
-    // Launches the keeby-settings GTK window (posix_spawnp, detached).
+    // Launches the takt-settings GTK window (posix_spawnp, detached).
     std::function<void()> open_settings;
     std::function<void()> quit;
 };
@@ -87,7 +87,7 @@ struct TrayActions {
 // hint, or a profile index no longer present in `profiles`) are ignored.
 void dispatch_tray_menu_click(int32_t id, const std::vector<PackInfo>& profiles, const TrayActions& actions);
 
-// Exposes KEEBY through the freedesktop StatusNotifierItem D-Bus protocol
+// Exposes TAKT through the freedesktop StatusNotifierItem D-Bus protocol
 // (org.kde.StatusNotifierItem) — the mechanism Wayland compositors rely on
 // in place of a native systray; a compatible host (Waybar, a
 // StatusNotifierHost-capable shell, etc.) renders it. No GTK/Qt/AppIndicator
@@ -135,4 +135,4 @@ private:
     std::vector<PackInfo> last_profiles_;  // snapshot the current menu was built from
 };
 
-} // namespace keeby
+} // namespace takt

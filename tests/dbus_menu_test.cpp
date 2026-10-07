@@ -12,8 +12,8 @@
 // only runs when DBUS_SESSION_BUS_ADDRESS is set; otherwise this reports
 // SKIP and exits 77 (ctest SKIP_RETURN_CODE, set in CMakeLists.txt).
 namespace {
-using keeby::MenuItem;
-using keeby::MenuLayout;
+using takt::MenuItem;
+using takt::MenuLayout;
 
 MenuItem make_tree() {
     MenuItem quit;
@@ -44,24 +44,24 @@ MenuItem make_tree() {
 void test_layout_depths() {
     const MenuItem root = make_tree();
 
-    auto l0 = keeby::build_menu_layout(root, 0, 0, {});
+    auto l0 = takt::build_menu_layout(root, 0, 0, {});
     assert(std::get<0>(l0) == 0);
     assert(std::get<2>(l0).empty());  // depth 0: no children array contents
 
-    auto l1 = keeby::build_menu_layout(root, 0, 1, {});
+    auto l1 = takt::build_menu_layout(root, 0, 1, {});
     assert(std::get<2>(l1).size() == 3);
     auto file1 = std::get<2>(l1)[0].get<MenuLayout>();
     assert(std::get<0>(file1) == 1);
     assert(std::get<2>(file1).empty());  // depth exhausted: Quit not expanded
 
-    auto lAll = keeby::build_menu_layout(root, 0, -1, {});
+    auto lAll = takt::build_menu_layout(root, 0, -1, {});
     auto fileAll = std::get<2>(lAll)[0].get<MenuLayout>();
     assert(std::get<2>(fileAll).size() == 1);
     auto quit = std::get<2>(fileAll)[0].get<MenuLayout>();
     assert(std::get<0>(quit) == 2);
 
     // GetLayout targeting a leaf directly: its own layout, no children.
-    auto leaf = keeby::build_menu_layout(root, 2, -1, {});
+    auto leaf = takt::build_menu_layout(root, 2, -1, {});
     assert(std::get<0>(leaf) == 2);
     assert(std::get<2>(leaf).empty());
 }
@@ -70,7 +70,7 @@ void test_unknown_parent_error() {
     const MenuItem root = make_tree();
     bool threw = false;
     try {
-        keeby::build_menu_layout(root, 999, -1, {});
+        takt::build_menu_layout(root, 999, -1, {});
     } catch (const sdbus::Error& e) {
         threw = true;
         assert(e.getName() == "com.canonical.dbusmenu.Error.IdNotFound");
@@ -83,7 +83,7 @@ void test_properties() {
     leaf.id = 1;
     leaf.label = "File";
 
-    auto props_leaf = keeby::menu_item_properties(leaf, {});
+    auto props_leaf = takt::menu_item_properties(leaf, {});
     assert(props_leaf.at("label").get<std::string>() == "File");
     assert(props_leaf.at("enabled").get<bool>() == true);
     assert(props_leaf.at("visible").get<bool>() == true);
@@ -97,13 +97,13 @@ void test_properties() {
     parent.id = 1;
     parent.label = "File";
     parent.children = {child};
-    auto props_submenu = keeby::menu_item_properties(parent, {});
+    auto props_submenu = takt::menu_item_properties(parent, {});
     assert(props_submenu.at("children-display").get<std::string>() == "submenu");
 
     MenuItem sep;
     sep.id = 3;
     sep.kind = MenuItem::Kind::Separator;
-    auto props_sep = keeby::menu_item_properties(sep, {});
+    auto props_sep = takt::menu_item_properties(sep, {});
     assert(props_sep.size() == 1);
     assert(props_sep.at("type").get<std::string>() == "separator");
 
@@ -112,7 +112,7 @@ void test_properties() {
     check.label = "Sound";
     check.kind = MenuItem::Kind::Checkmark;
     check.checked = true;
-    auto props_check = keeby::menu_item_properties(check, {});
+    auto props_check = takt::menu_item_properties(check, {});
     assert(props_check.at("toggle-type").get<std::string>() == "checkmark");
     assert(props_check.at("toggle-state").get<int32_t>() == 1);
 
@@ -121,15 +121,15 @@ void test_properties() {
     radio.label = "A";
     radio.kind = MenuItem::Kind::Radio;
     radio.checked = false;
-    auto props_radio = keeby::menu_item_properties(radio, {});
+    auto props_radio = takt::menu_item_properties(radio, {});
     assert(props_radio.at("toggle-type").get<std::string>() == "radio");
     assert(props_radio.at("toggle-state").get<int32_t>() == 0);
 
-    auto filtered = keeby::menu_item_properties(leaf, {"label"});
+    auto filtered = takt::menu_item_properties(leaf, {"label"});
     assert(filtered.size() == 1);
     assert(filtered.at("label").get<std::string>() == "File");
 
-    auto filtered_missing = keeby::menu_item_properties(leaf, {"nonexistent"});
+    auto filtered_missing = takt::menu_item_properties(leaf, {"nonexistent"});
     assert(filtered_missing.empty());
 }
 
@@ -139,7 +139,7 @@ bool has_session_bus() {
 }
 
 void test_live_roundtrip() {
-    constexpr const char* kServiceName = "keeby.test.dbusmenu";
+    constexpr const char* kServiceName = "takt.test.dbusmenu";
     constexpr const char* kMenuPath = "/MenuBar";
     constexpr const char* kMenuInterface = "com.canonical.dbusmenu";
 
@@ -151,7 +151,7 @@ void test_live_roundtrip() {
     server_conn->requestName(sdbus::ServiceName{kServiceName});
     server_conn->enterEventLoopAsync();
 
-    keeby::DBusMenu menu(*server_conn, sdbus::ObjectPath{kMenuPath}, [&](int32_t id) {
+    takt::DBusMenu menu(*server_conn, sdbus::ObjectPath{kMenuPath}, [&](int32_t id) {
         std::lock_guard<std::mutex> lk(click_mutex);
         clicked_id = id;
         click_cv.notify_one();

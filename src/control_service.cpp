@@ -9,22 +9,22 @@
 #include <tuple>
 #include <utility>
 
-namespace keeby {
+namespace takt {
 namespace {
 
-constexpr const char* kObjectPath = "/org/keeby/Keeby";
-constexpr const char* kInterface = "org.keeby.Control1";
-constexpr const char* kProfileFailedError = "org.keeby.Error.ProfileFailed";
-constexpr const char* kInvalidArgumentError = "org.keeby.Error.InvalidArgument";
-constexpr const char* kFailedError = "org.keeby.Error.Failed";
+constexpr const char* kObjectPath = "/org/takt/Takt";
+constexpr const char* kInterface = "org.takt.Control1";
+constexpr const char* kProfileFailedError = "org.takt.Error.ProfileFailed";
+constexpr const char* kInvalidArgumentError = "org.takt.Error.InvalidArgument";
+constexpr const char* kFailedError = "org.takt.Error.Failed";
 constexpr const char* kServiceUnknownError = "org.freedesktop.DBus.Error.ServiceUnknown";
-// Set from CMake's project(keeby VERSION 0.1.0 ...) via a compile
-// definition on keeby_core; fall back for any translation unit that somehow
+// Set from CMake's project(takt VERSION 0.1.0 ...) via a compile
+// definition on takt_core; fall back for any translation unit that somehow
 // doesn't get it (there shouldn't be one -- see CMakeLists.txt).
-#ifndef KEEBY_VERSION
-#define KEEBY_VERSION "0.1.0"
+#ifndef TAKT_VERSION
+#define TAKT_VERSION "0.1.0"
 #endif
-constexpr const char* kVersion = KEEBY_VERSION;
+constexpr const char* kVersion = TAKT_VERSION;
 // sd_bus_request_name() with no queueing flag fails with -EEXIST when the
 // name already has an owner; sdbus-c++ 2.3.1 maps that to this D-Bus error
 // name (Error.h doesn't document which name, so this was confirmed against
@@ -57,7 +57,7 @@ constexpr auto kCtlTimeout = std::chrono::milliseconds(2000);
 
 void print_usage(std::FILE* out) {
     std::fprintf(out,
-                 "usage: keeby ctl <command> [args]\n"
+                 "usage: takt ctl <command> [args]\n"
                  "commands:\n"
                  "  toggle          flip enabled on/off\n"
                  "  on              enable sound\n"
@@ -278,7 +278,7 @@ int run_ctl(const std::vector<std::string>& args, const std::string& bus_name) {
         // Explicit session-bus connection: the connection-less overload
         // opens whatever sd_bus_open's heuristic picks (the system bus for
         // root or other non-session contexts), which is never what a user
-        // CLI talking to their own KEEBY instance wants.
+        // CLI talking to their own TAKT instance wants.
         auto connection = sdbus::createSessionBusConnection();
         auto proxy = sdbus::createLightWeightProxy(std::move(connection), sdbus::ServiceName{bus_name},
                                                     sdbus::ObjectPath{kObjectPath});
@@ -376,13 +376,13 @@ int run_ctl(const std::vector<std::string>& args, const std::string& bus_name) {
         }
     } catch (const sdbus::Error& e) {
         if (e.getName() == kServiceUnknownError) {
-            std::fprintf(stderr, "keeby: not running\n");
+            std::fprintf(stderr, "takt: not running\n");
             return 2;
         }
-        std::fprintf(stderr, "keeby: %s\n", e.getMessage().empty() ? e.what() : e.getMessage().c_str());
+        std::fprintf(stderr, "takt: %s\n", e.getMessage().empty() ? e.what() : e.getMessage().c_str());
         return 1;
     }
     return 0;
 }
 
-} // namespace keeby
+} // namespace takt

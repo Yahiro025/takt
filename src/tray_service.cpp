@@ -17,7 +17,7 @@
 
 extern char** environ;
 
-namespace keeby {
+namespace takt {
 namespace {
 // org.kde.StatusNotifierWatcher is conventionally both the well-known bus
 // name and the D-Bus interface name for this singleton service.
@@ -26,7 +26,7 @@ constexpr const char* kWatcherPath = "/StatusNotifierWatcher";
 constexpr const char* kItemInterface = "org.kde.StatusNotifierItem";
 constexpr const char* kItemPath = "/StatusNotifierItem";
 constexpr const char* kMenuPath = "/MenuBar";
-constexpr const char* kFetchHintLabel = "More sounds: run keeby-fetch-packs";
+constexpr const char* kFetchHintLabel = "More sounds: run takt-fetch-packs";
 constexpr float kPresetEpsilon = 0.025f;  // "close enough to a preset" for volume and width radios
 
 bool near_preset(float value, float target) { return std::fabs(value - target) <= kPresetEpsilon; }
@@ -263,16 +263,16 @@ void dispatch_tray_menu_click(int32_t id, const std::vector<PackInfo>& profiles,
 }
 
 namespace {
-// Launches keeby-settings via posix_spawnp: argv only (no shell), and this
+// Launches takt-settings via posix_spawnp: argv only (no shell), and this
 // process never waitpid()s on it -- main() ignores SIGCHLD (see main.cpp)
 // so the child is reaped by the kernel instead of becoming a zombie. A
-// failed spawn is reported to stderr only, never fatal to keeby itself.
+// failed spawn is reported to stderr only, never fatal to takt itself.
 void spawn_settings() noexcept {
-    char program[] = "keeby-settings";
+    char program[] = "takt-settings";
     char* argv[] = {program, nullptr};
     pid_t pid{};
     if (const int rc = ::posix_spawnp(&pid, program, nullptr, nullptr, argv, environ); rc != 0) {
-        std::fprintf(stderr, "keeby: failed to launch keeby-settings: %s\n", std::strerror(rc));
+        std::fprintf(stderr, "takt: failed to launch takt-settings: %s\n", std::strerror(rc));
     }
 }
 } // namespace
@@ -286,7 +286,7 @@ TrayService::~TrayService() { stop(); }
 
 std::string TrayService::title() const {
     char buf[80];
-    std::snprintf(buf, sizeof buf, "KEEBY - %s, vol %d%% (%s)",
+    std::snprintf(buf, sizeof buf, "TAKT - %s, vol %d%% (%s)",
                   controller_.enabled() ? "enabled" : "disabled",
                   static_cast<int>(controller_.master_gain() * 100.0f + 0.5f),
                   controller_.profile().c_str());
@@ -321,7 +321,7 @@ void TrayService::handle_menu_click(int32_t id) {
     actions.set_stereo_width = [this](float w) { controller_.set_stereo_width(w); };
     actions.set_profile = [this](const std::string& profile_id) {
         if (auto res = controller_.set_profile(profile_id); !res) {
-            std::fprintf(stderr, "keeby: profile switch failed: %s\n", res.error().c_str());
+            std::fprintf(stderr, "takt: profile switch failed: %s\n", res.error().c_str());
         }
     };
     actions.toggle_visualizer = [this] { controller_.set_visualizer_enabled(!controller_.visualizer_enabled()); };
@@ -359,7 +359,7 @@ std::expected<void, std::string> TrayService::start() {
             }),
             sdbus::registerMethod("ContextMenu").implementedAs([](int32_t, int32_t) {}),
             sdbus::registerProperty("Category").withGetter([] { return std::string("ApplicationStatus"); }),
-            sdbus::registerProperty("Id").withGetter([] { return std::string("keeby"); }),
+            sdbus::registerProperty("Id").withGetter([] { return std::string("takt"); }),
             sdbus::registerProperty("Title").withGetter([this] { return title(); }),
             sdbus::registerProperty("Status").withGetter([] { return std::string("Active"); }),
             sdbus::registerProperty("IconName").withGetter([] { return std::string("input-keyboard"); }),
@@ -389,7 +389,7 @@ std::expected<void, std::string> TrayService::start() {
         // published on the bus and most hosts pick up existing items when
         // they start; the engine must not depend on a tray host existing.
         std::fprintf(stderr,
-                      "keeby: tray: no StatusNotifierWatcher host registered (%s); "
+                      "takt: tray: no StatusNotifierWatcher host registered (%s); "
                       "item is published, will show once a compatible host starts\n",
                       e.what());
     }
@@ -401,4 +401,4 @@ void TrayService::stop() {
     object_.reset();
 }
 
-} // namespace keeby
+} // namespace takt

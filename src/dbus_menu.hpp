@@ -11,7 +11,7 @@
 #include <tuple>
 #include <vector>
 
-namespace keeby {
+namespace takt {
 
 struct MenuItem {
     enum class Kind { Standard, Separator, Checkmark, Radio };
@@ -89,4 +89,4 @@ private:
     std::unique_ptr<sdbus::IObject> object_;
 };
 
-} // namespace keeby
+} // namespace takt
