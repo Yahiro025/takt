@@ -1,5 +1,5 @@
 // Exercises src/libinput_loader.hpp against the REAL system libinput.so:
-// resolves every symbol keeby-inputd calls (catching a symbol-name typo at
+// resolves every symbol takt-inputd calls (catching a symbol-name typo at
 // build-verification time on any machine, rather than only failing later
 // on the user's installed package -- see docs/006's "Exact pointer
 // tracking via libinput" section), then creates and immediately tears down
@@ -21,7 +21,7 @@ constexpr libinput_interface kStubInterface = {
 } // namespace
 
 int main() {
-    keeby::pointer::LibinputApi api = keeby::pointer::load_libinput_api();
+    takt::pointer::LibinputApi api = takt::pointer::load_libinput_api();
     assert(api.loaded());
 
     assert(api.path_create_context != nullptr);

@@ -8,7 +8,7 @@
 #include <cstdio>
 #include <initializer_list>
 
-using namespace keeby::pointer;
+using namespace takt::pointer;
 
 int main() {
     // classify(): a relative mouse.
@@ -24,8 +24,8 @@ int main() {
     for (uint32_t button : {BTN_LEFT, BTN_RIGHT, BTN_MIDDLE}) {
         auto down = make_button_event(button, true, 123);
         auto up = make_button_event(button, false, 456);
-        assert(down && down->code == button && down->kind == keeby::KeyEventKind::Down && down->ts_ns == 123);
-        assert(up && up->code == button && up->kind == keeby::KeyEventKind::Up && up->ts_ns == 456);
+        assert(down && down->code == button && down->kind == takt::KeyEventKind::Down && down->ts_ns == 123);
+        assert(up && up->code == button && up->kind == takt::KeyEventKind::Up && up->ts_ns == 456);
     }
     assert(!make_button_event(BTN_SIDE, true, 0));
     assert(!make_button_event(0x10000u + BTN_LEFT, true, 0));

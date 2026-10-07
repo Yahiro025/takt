@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <linux/input-event-codes.h>
 
-namespace keeby {
+namespace takt {
 
 // Evdev code -> physical x -> pan. x = 0..1 spans the main block (laptop
 // keyboards have no more); nav cluster/numpad extend past 1.0 in the same
@@ -145,4 +145,4 @@ constexpr float key_pan(uint16_t code) noexcept {
     return (2.0f * key_x(code) - 1.0f) * 0.5f;
 }
 
-} // namespace keeby
+} // namespace takt

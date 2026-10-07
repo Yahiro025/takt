@@ -5,7 +5,7 @@
 
 #include "event_transport.hpp"
 
-namespace keeby {
+namespace takt {
 
 enum class PointerDeviceKind : uint8_t { Mouse = 0, Touchpad = 1 };
 
@@ -26,4 +26,4 @@ static_assert(std::is_trivially_destructible_v<PointerMotionEvent>);
 // evidence yet this needs to be larger or smaller, revisit if it does.
 using PointerMotionTransport = EventTransport<PointerMotionEvent, 256>;
 
-} // namespace keeby
+} // namespace takt

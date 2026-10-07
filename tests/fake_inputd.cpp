@@ -1,4 +1,4 @@
-// Test-only fake keeby-inputd. Pointed to via KEEBY_INPUTD_PATH so
+// Test-only fake takt-inputd. Pointed to via TAKT_INPUTD_PATH so
 // InputCapture's real fork/exec/socketpair/IPC path is exercised without
 // needing a real keyboard device or setgid privilege. Mode selected via
 // FAKE_INPUTD_MODE:
@@ -30,7 +30,7 @@
 
 namespace {
 constexpr int kIpcFd = 3;
-void send_msg(const keeby::wire::Message& m) { send(kIpcFd, &m, sizeof(m), 0); }
+void send_msg(const takt::wire::Message& m) { send(kIpcFd, &m, sizeof(m), 0); }
 } // namespace
 
 int main() {
@@ -39,8 +39,8 @@ int main() {
 
     if (mode == "no_ready") return 0;
 
-    keeby::wire::Message ready{};
-    ready.type = static_cast<uint8_t>(keeby::wire::MessageType::Ready);
+    takt::wire::Message ready{};
+    ready.type = static_cast<uint8_t>(takt::wire::MessageType::Ready);
     send_msg(ready);
 
     if (mode == "ready_then_exit") return 0;
@@ -48,8 +48,8 @@ int main() {
     if (mode == "malformed") {
         char partial[5] = {1, 2, 3, 4, 5};
         send(kIpcFd, partial, sizeof(partial), 0); // truncated: not sizeof(Message)
-        keeby::wire::Message ok{};
-        ok.type = static_cast<uint8_t>(keeby::wire::MessageType::KeyEvent);
+        takt::wire::Message ok{};
+        ok.type = static_cast<uint8_t>(takt::wire::MessageType::KeyEvent);
         ok.kind = 1;
         ok.code = 30;
         ok.ts_ns = 12345;
@@ -59,11 +59,11 @@ int main() {
     }
 
     if (mode == "bad_type") {
-        keeby::wire::Message bad{};
+        takt::wire::Message bad{};
         bad.type = 99; // invalid discriminant
         send_msg(bad);
-        keeby::wire::Message ok{};
-        ok.type = static_cast<uint8_t>(keeby::wire::MessageType::KeyEvent);
+        takt::wire::Message ok{};
+        ok.type = static_cast<uint8_t>(takt::wire::MessageType::KeyEvent);
         ok.kind = 0;
         ok.code = 31;
         ok.ts_ns = 999;
@@ -73,29 +73,29 @@ int main() {
     }
 
     if (mode == "pointer_motion") {
-        keeby::wire::Message key1{};
-        key1.type = static_cast<uint8_t>(keeby::wire::MessageType::KeyEvent);
+        takt::wire::Message key1{};
+        key1.type = static_cast<uint8_t>(takt::wire::MessageType::KeyEvent);
         key1.kind = 1;
         key1.code = 30;
         key1.ts_ns = 10;
         send_msg(key1);
 
-        keeby::wire::Message mouse{};
-        mouse.type = static_cast<uint8_t>(keeby::wire::MessageType::PointerMotion);
-        mouse.kind = static_cast<uint8_t>(keeby::wire::PointerKind::Mouse);
-        mouse.reserved = keeby::wire::pack_motion(5, -3);
+        takt::wire::Message mouse{};
+        mouse.type = static_cast<uint8_t>(takt::wire::MessageType::PointerMotion);
+        mouse.kind = static_cast<uint8_t>(takt::wire::PointerKind::Mouse);
+        mouse.reserved = takt::wire::pack_motion(5, -3);
         mouse.ts_ns = 20;
         send_msg(mouse);
 
-        keeby::wire::Message touchpad{};
-        touchpad.type = static_cast<uint8_t>(keeby::wire::MessageType::PointerMotion);
-        touchpad.kind = static_cast<uint8_t>(keeby::wire::PointerKind::Touchpad);
-        touchpad.reserved = keeby::wire::pack_motion(-100, 200);
+        takt::wire::Message touchpad{};
+        touchpad.type = static_cast<uint8_t>(takt::wire::MessageType::PointerMotion);
+        touchpad.kind = static_cast<uint8_t>(takt::wire::PointerKind::Touchpad);
+        touchpad.reserved = takt::wire::pack_motion(-100, 200);
         touchpad.ts_ns = 30;
         send_msg(touchpad);
 
-        keeby::wire::Message key2{};
-        key2.type = static_cast<uint8_t>(keeby::wire::MessageType::KeyEvent);
+        takt::wire::Message key2{};
+        key2.type = static_cast<uint8_t>(takt::wire::MessageType::KeyEvent);
         key2.kind = 0;
         key2.code = 30;
         key2.ts_ns = 40;
@@ -107,18 +107,18 @@ int main() {
 
     if (mode == "pointer_buttons") {
         auto send_key = [](uint16_t code, uint8_t kind, uint64_t ts_ns) {
-            keeby::wire::Message m{};
-            m.type = static_cast<uint8_t>(keeby::wire::MessageType::KeyEvent);
+            takt::wire::Message m{};
+            m.type = static_cast<uint8_t>(takt::wire::MessageType::KeyEvent);
             m.kind = kind;
             m.code = code;
             m.ts_ns = ts_ns;
             send_msg(m);
         };
         auto send_motion = [](uint64_t ts_ns) {
-            keeby::wire::Message m{};
-            m.type = static_cast<uint8_t>(keeby::wire::MessageType::PointerMotion);
-            m.kind = static_cast<uint8_t>(keeby::wire::PointerKind::Mouse);
-            m.reserved = keeby::wire::pack_motion(1, 0);
+            takt::wire::Message m{};
+            m.type = static_cast<uint8_t>(takt::wire::MessageType::PointerMotion);
+            m.kind = static_cast<uint8_t>(takt::wire::PointerKind::Mouse);
+            m.reserved = takt::wire::pack_motion(1, 0);
             m.ts_ns = ts_ns;
             send_msg(m);
         };
@@ -137,8 +137,8 @@ int main() {
 
     if (mode == "fn_key") {
         auto send_fn = [](uint8_t kind, uint64_t timestamp) {
-            keeby::wire::Message fn{};
-            fn.type = static_cast<uint8_t>(keeby::wire::MessageType::KeyEvent);
+            takt::wire::Message fn{};
+            fn.type = static_cast<uint8_t>(takt::wire::MessageType::KeyEvent);
             fn.kind = kind;
             fn.code = KEY_FN;
             fn.ts_ns = timestamp;
@@ -151,15 +151,15 @@ int main() {
     }
 
     // normal: press, repeat, release on KEY_A(30).
-    keeby::wire::Message press{};
-    press.type = static_cast<uint8_t>(keeby::wire::MessageType::KeyEvent);
+    takt::wire::Message press{};
+    press.type = static_cast<uint8_t>(takt::wire::MessageType::KeyEvent);
     press.kind = 1;
     press.code = 30;
     press.ts_ns = 100;
-    keeby::wire::Message repeat = press;
+    takt::wire::Message repeat = press;
     repeat.kind = 2;
     repeat.ts_ns = 200;
-    keeby::wire::Message release = press;
+    takt::wire::Message release = press;
     release.kind = 0;
     release.ts_ns = 300;
     send_msg(press);

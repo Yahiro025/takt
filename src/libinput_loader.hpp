@@ -1,7 +1,7 @@
 #pragma once
 
 // Runtime loader for libinput (docs/006-step-2.5-security-permissions.md's
-// "Exact pointer tracking via libinput" section). keeby-inputd's ELF file
+// "Exact pointer tracking via libinput" section). takt-inputd's ELF file
 // links ONLY libevdev (plus libc/libstdc++/libgcc/libm) -- never libinput.
 // Linking libinput directly would add it, and its transitive dependencies
 // (libwacom, libgudev, GLib/GObject, liblua5.4, libpcre2, libffi, mtdev,
@@ -11,7 +11,7 @@
 // drop_privilege_or_die() -- inside a still-setgid-input process. GLib
 // explicitly does not support setuid/setgid use, so this must never happen.
 //
-// Instead, keeby-inputd calls load_libinput_api() only AFTER the privilege
+// Instead, takt-inputd calls load_libinput_api() only AFTER the privilege
 // drop. It dlopen()s libinput.so by bare soname (never a path), which means
 // glibc's secure-execution mode governs the search: the kernel latches
 // AT_SECURE for this process's entire lifetime because the binary was
@@ -20,7 +20,7 @@
 // dlopen() exactly as they were for the original exec, and only trusted
 // system library directories are ever searched.
 //
-// Every libinput symbol keeby-inputd calls is resolved by name via dlsym()
+// Every libinput symbol takt-inputd calls is resolved by name via dlsym()
 // into this struct of function pointers, each typed via decltype(&real_fn)
 // so a signature mismatch is a compile error. Nothing here is on any
 // real-time or privileged path, so failure (library or symbol missing) is
@@ -32,14 +32,14 @@
 // decltype() (an unevaluated context -- it names a type, it never emits a
 // reference the linker has to resolve), so merely including this header,
 // or libinput.h, creates no link-time dependency on libinput. Never call a
-// libinput_* function directly anywhere in keeby-inputd: always go through
+// libinput_* function directly anywhere in takt-inputd: always go through
 // a loaded LibinputApi instance.
 
 #include <dlfcn.h>
 
 #include <libinput.h>
 
-namespace keeby::pointer {
+namespace takt::pointer {
 
 struct LibinputApi {
     void* handle = nullptr;
@@ -131,4 +131,4 @@ inline LibinputApi load_libinput_api() {
     return api;
 }
 
-} // namespace keeby::pointer
+} // namespace takt::pointer

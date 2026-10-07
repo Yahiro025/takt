@@ -3,9 +3,9 @@
 #include <cstdint>
 #include <type_traits>
 
-namespace keeby::wire {
+namespace takt::wire {
 
-// Explicit, versioned wire format between keeby-inputd (privileged helper)
+// Explicit, versioned wire format between takt-inputd (privileged helper)
 // and InputCapture (unprivileged parent), sent one-per-datagram over an
 // AF_UNIX SOCK_SEQPACKET socket. Deliberately NOT the internal KeyEvent
 // struct: this is a separate, stable, minimal ABI contract that must not
@@ -77,12 +77,12 @@ inline void unpack_motion(uint32_t reserved, int16_t& dx, int16_t& dy) noexcept 
     dy = static_cast<int16_t>(static_cast<uint16_t>((reserved >> 16) & 0xFFFFu));
 }
 
-inline constexpr const char* kHelperName = "keeby-inputd";
+inline constexpr const char* kHelperName = "takt-inputd";
 // Test-only override for which helper binary InputCapture spawns. Never
 // crosses a privilege boundary by itself: whatever this points to still
 // runs as the same unprivileged caller unless IT separately carries
 // setgid-input, which requires root to set up — see
 // docs/006-step-2.5-security-permissions.md's security audit.
-inline constexpr const char* kHelperPathOverrideEnv = "KEEBY_INPUTD_PATH";
+inline constexpr const char* kHelperPathOverrideEnv = "TAKT_INPUTD_PATH";
 
-} // namespace keeby::wire
+} // namespace takt::wire

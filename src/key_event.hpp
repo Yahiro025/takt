@@ -5,7 +5,7 @@
 
 #include <linux/input-event-codes.h>
 
-namespace keeby {
+namespace takt {
 
 // press/release, and repeat when the source distinguishes it (evdev does,
 // via EV_KEY value 2 — see docs/002-step-2.1-input-audio-boundary.md).
@@ -57,4 +57,4 @@ static_assert(sizeof(KeyEvent) <= 16, "KeyEvent must stay small enough to copy c
 static_assert(std::is_trivially_copyable_v<KeyEvent>, "KeyEvent must stay trivially copyable for the lock-free transport");
 static_assert(std::is_trivially_destructible_v<KeyEvent>, "KeyEvent must never own a resource needing a real destructor");
 
-} // namespace keeby
+} // namespace takt

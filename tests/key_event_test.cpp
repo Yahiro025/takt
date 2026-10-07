@@ -4,8 +4,8 @@
 #include <cstdio>
 #include <initializer_list>
 
-using keeby::classify_key_value;
-using keeby::KeyEventKind;
+using takt::classify_key_value;
+using takt::KeyEventKind;
 
 int main() {
     // The real evdev contract: 0 = release, 1 = press, 2 = repeat.
@@ -19,17 +19,17 @@ int main() {
     assert(classify_key_value(3) == KeyEventKind::Repeat);
     assert(classify_key_value(-1) == KeyEventKind::Repeat);
 
-    assert(keeby::is_supported_input_code(KEY_A));
+    assert(takt::is_supported_input_code(KEY_A));
     for (uint16_t code : {BTN_LEFT, BTN_RIGHT, BTN_MIDDLE}) {
-        assert(keeby::is_supported_input_code(code));
-        assert(keeby::is_pointer_button_code(code));
+        assert(takt::is_supported_input_code(code));
+        assert(takt::is_pointer_button_code(code));
     }
-    assert(keeby::is_supported_input_code(KEY_FN));
-    assert(!keeby::is_supported_input_code(256));
-    assert(!keeby::is_supported_input_code(271));
-    assert(!keeby::is_supported_input_code(275));
-    assert(!keeby::is_supported_input_code(463));
-    assert(!keeby::is_supported_input_code(BTN_SIDE));
+    assert(takt::is_supported_input_code(KEY_FN));
+    assert(!takt::is_supported_input_code(256));
+    assert(!takt::is_supported_input_code(271));
+    assert(!takt::is_supported_input_code(275));
+    assert(!takt::is_supported_input_code(463));
+    assert(!takt::is_supported_input_code(BTN_SIDE));
 
     std::printf("key_event_test: OK\n");
     return 0;

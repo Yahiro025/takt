@@ -21,7 +21,7 @@
 #include <libevdev/libevdev.h>
 #include <linux/input-event-codes.h>
 
-namespace keeby {
+namespace takt {
 namespace {
 
 bool looks_like_full_keyboard(libevdev* dev) {
@@ -31,7 +31,7 @@ bool looks_like_full_keyboard(libevdev* dev) {
            libevdev_has_event_code(dev, EV_KEY, KEY_ENTER);
 }
 
-// Test-only override (KEEBY_INPUTD_PATH) first, else the real helper next
+// Test-only override (TAKT_INPUTD_PATH) first, else the real helper next
 // to this executable — never a $PATH search, so a malicious PATH entry
 // can't substitute a different binary. The override never crosses a
 // privilege boundary by itself: whatever it points to still runs as this
@@ -40,10 +40,10 @@ bool looks_like_full_keyboard(libevdev* dev) {
 std::string resolve_helper_path() {
     if (const char* override_path = std::getenv(wire::kHelperPathOverrideEnv))
         return override_path;
-    // KEEBY_HELPER_PATH_DEFAULT: compiled in from the KEEBY_HELPER_PATH CMake
+    // TAKT_HELPER_PATH_DEFAULT: compiled in from the TAKT_HELPER_PATH CMake
     // cache variable; empty in dev builds (falls through below), set by the
-    // Arch package to /usr/lib/keeby/keeby-inputd.
-    if (KEEBY_HELPER_PATH_DEFAULT[0] != '\0') return KEEBY_HELPER_PATH_DEFAULT;
+    // Arch package to /usr/lib/takt/takt-inputd.
+    if (TAKT_HELPER_PATH_DEFAULT[0] != '\0') return TAKT_HELPER_PATH_DEFAULT;
     char self[PATH_MAX];
     ssize_t n = readlink("/proc/self/exe", self, sizeof(self) - 1);
     if (n <= 0) return wire::kHelperName;
@@ -71,15 +71,15 @@ void terminate_and_reap(pid_t pid) {
 }
 
 // Precise EACCES diagnosis for start()'s access(X_OK) check below. The
-// account can be listed in /etc/group's 'keeby' line (gr_mem, exactly what
-// `usermod -aG keeby` edits) while this already-running process's own
+// account can be listed in /etc/group's 'takt' line (gr_mem, exactly what
+// `usermod -aG takt` edits) while this already-running process's own
 // group list (getgroups(), inherited at process/session start) still
 // lacks that gid -- classic when systemd lingering keeps the user manager
 // (and everything it starts) alive across a logout, so only a reboot
 // restarts it with fresh groups. Same getgrnam/getgroups shape as
 // drop_privilege_or_die() in inputd_main.cpp.
-bool user_joined_keeby_group_but_not_in_this_process() {
-    struct group* gr = getgrnam("keeby");
+bool user_joined_takt_group_but_not_in_this_process() {
+    struct group* gr = getgrnam("takt");
     if (!gr) return false;
 
     struct passwd* pw = getpwuid(getuid());
@@ -147,19 +147,19 @@ std::expected<void, std::string> InputCapture::start(std::string device_path, Ke
     if (access(helper_path.c_str(), X_OK) != 0) {
         const int access_errno = errno;  // copy before any other call can clobber it
 
-        if (access_errno == EACCES && user_joined_keeby_group_but_not_in_this_process()) {
+        if (access_errno == EACCES && user_joined_takt_group_but_not_in_this_process()) {
             return std::unexpected(
-                "keeby-inputd at " + helper_path + " is not executable by this user (" +
+                "takt-inputd at " + helper_path + " is not executable by this user (" +
                 std::strerror(access_errno) +
-                "). You are in the 'keeby' group, but this process started before you "
+                "). You are in the 'takt' group, but this process started before you "
                 "joined it — reboot (logging out is not enough when lingering is enabled).");
         }
 
         return std::unexpected(
-            "keeby-inputd at " + helper_path + " is not executable by this user (" +
+            "takt-inputd at " + helper_path + " is not executable by this user (" +
             std::strerror(access_errno) +
-            "). Packaged install: join the 'keeby' group (sudo usermod -aG keeby $USER), "
-            "then reboot. Manual/dev install: scripts/install-keeby-inputd.sh "
+            "). Packaged install: join the 'takt' group (sudo usermod -aG takt $USER), "
+            "then reboot. Manual/dev install: scripts/install-takt-inputd.sh "
             "— see docs/010-step-2.9-packaging.md.");
     }
 
@@ -214,10 +214,10 @@ std::expected<void, std::string> InputCapture::start(std::string device_path, Ke
         close(ipc_fd_);
         ipc_fd_ = -1;
         return std::unexpected(
-            "keeby-inputd did not become ready (see its stderr output above for the exact "
+            "takt-inputd did not become ready (see its stderr output above for the exact "
             "reason — commonly: not installed setgid input, or no suitable keyboard found). "
             "See docs/006-step-2.5-security-permissions.md for the supported install "
-            "procedure. Never run keeby itself with sudo.");
+            "procedure. Never run takt itself with sudo.");
     }
 
     connected_.store(true, std::memory_order_relaxed);
@@ -291,4 +291,4 @@ std::expected<void, std::string> InputCapture::start(std::string device_path, Ke
     return {};
 }
 
-} // namespace keeby
+} // namespace takt

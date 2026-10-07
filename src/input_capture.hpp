@@ -12,7 +12,7 @@
 #include "key_event.hpp"
 #include "pointer_event.hpp"
 
-namespace keeby {
+namespace takt {
 
 // Scans /dev/input/event0..31 for the first device exposing a full
 // physical-keyboard key set (KEY_A, KEY_Z, KEY_SPACE, KEY_ENTER). Returns
@@ -22,13 +22,13 @@ namespace keeby {
 // Kept as a standalone utility (e.g. for a user diagnosing device paths
 // while they still have `input`-group access) but no longer used by the
 // production start() path below: since Step 2.5B, only the privileged
-// keeby-inputd helper opens /dev/input/* at all — see input_wire.hpp and
+// takt-inputd helper opens /dev/input/* at all — see input_wire.hpp and
 // docs/006-step-2.5-security-permissions.md. Calling this from an account
 // that is not in `input` will simply find nothing (every open() attempt
 // fails with EACCES), the same as any other unprivileged enumeration.
 std::optional<std::string> discover_keyboard_device();
 
-// Owns the unprivileged parent side of the keeby-inputd privilege
+// Owns the unprivileged parent side of the takt-inputd privilege
 // boundary: spawns the helper (inheriting one end of a private
 // socketpair(AF_UNIX, SOCK_SEQPACKET, ...) — never a pathname socket other
 // processes could connect to), waits synchronously for its one-time Ready
@@ -74,7 +74,7 @@ public:
 
     // Wires (or unwires, with nullptr) a second transport that the
     // forwarding thread also pushes every non-repeat keyboard KeyEvent into --
-    // KEEBY's own tap for the on-screen visualizer (see
+    // TAKT's own tap for the on-screen visualizer (see
     // VisualizerService::transport() and docs/013-visualizer.md). Safe to
     // call from any thread at any time, including while the forwarding
     // thread is running: the pointer is read once per event with acquire
@@ -106,4 +106,4 @@ private:
     pid_t helper_pid_ = -1;
 };
 
-} // namespace keeby
+} // namespace takt

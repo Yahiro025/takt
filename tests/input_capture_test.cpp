@@ -15,7 +15,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-using namespace keeby;
+using namespace takt;
 using Clock = std::chrono::steady_clock;
 
 namespace {
@@ -172,12 +172,12 @@ int main() {
     }
 
     // 11. Helper path resolves to a regular, non-executable file (e.g. not
-    // yet installed via scripts/install-keeby-inputd.sh): start() must fail
+    // yet installed via scripts/install-takt-inputd.sh): start() must fail
     // fast on the access(X_OK) precheck, well under the 5s ready-timeout,
     // without ever attempting fork/exec.
     {
         const char* tmpdir_env = std::getenv("TMPDIR");
-        std::string path = std::string(tmpdir_env ? tmpdir_env : "/tmp") + "/keeby_test_noexec_XXXXXX";
+        std::string path = std::string(tmpdir_env ? tmpdir_env : "/tmp") + "/takt_test_noexec_XXXXXX";
         int fd = mkstemp(path.data());
         assert(fd >= 0);
         close(fd); // mkstemp creates it mode 0600: already no execute bit for anyone

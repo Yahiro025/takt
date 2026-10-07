@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure, testable logic for keeby-inputd's pointer path (see docs/006).
+// Pure, testable logic for takt-inputd's pointer path (see docs/006).
 // Nothing here touches a file descriptor, libevdev, libinput, or any
 // device, so the mapping and motion helpers need no hardware or privilege.
 
@@ -10,7 +10,7 @@
 
 #include "key_event.hpp"
 
-namespace keeby::pointer {
+namespace takt::pointer {
 
 // Which class of device try_open_pointer() decided a candidate is, per the
 // security contract: a relative mouse (EV_REL REL_X + REL_Y) or a touchpad
@@ -60,4 +60,4 @@ inline std::optional<KeyEvent> make_button_event(uint32_t button, bool pressed, 
     return KeyEvent{static_cast<uint16_t>(button), pressed ? KeyEventKind::Down : KeyEventKind::Up, ts_ns};
 }
 
-} // namespace keeby::pointer
+} // namespace takt::pointer

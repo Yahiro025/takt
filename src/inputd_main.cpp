@@ -1,6 +1,6 @@
-// keeby-inputd: minimal privileged keyboard-input helper.
+// takt-inputd: minimal privileged keyboard-input helper.
 //
-// Started by the unprivileged keeby process with an inherited AF_UNIX
+// Started by the unprivileged takt process with an inherited AF_UNIX
 // SOCK_SEQPACKET socket on fd 3. Installed setgid-input (see
 // docs/006-step-2.5-security-permissions.md); the interactive user's
 // account does not need to be in the `input` group at all.
@@ -63,12 +63,12 @@ constexpr int kIpcFd = 3;
 constexpr std::size_t kMaxPointerDevices = 4;
 
 [[noreturn]] void die(const char* what) {
-    std::fprintf(stderr, "keeby-inputd: %s: %s\n", what, std::strerror(errno));
+    std::fprintf(stderr, "takt-inputd: %s: %s\n", what, std::strerror(errno));
     std::_Exit(1);
 }
 
 [[noreturn]] void die_msg(const char* what) {
-    std::fprintf(stderr, "keeby-inputd: %s\n", what);
+    std::fprintf(stderr, "takt-inputd: %s\n", what);
     std::_Exit(1);
 }
 
@@ -118,7 +118,7 @@ OpenedDevice discover_keyboard() {
 
 struct OpenedPointer {
     int fd = -1;
-    keeby::pointer::DeviceKind kind = keeby::pointer::DeviceKind::None;
+    takt::pointer::DeviceKind kind = takt::pointer::DeviceKind::None;
     // The exact path this fd was opened from (e.g. "/dev/input/event7").
     // Kept only so pointer_open_restricted() (called post-drop, once
     // libinput itself is set up -- see main()) can find, for a given path
@@ -127,8 +127,8 @@ struct OpenedPointer {
     std::string path;
 };
 
-keeby::pointer::Capabilities read_capabilities(libevdev* dev) {
-    keeby::pointer::Capabilities c;
+takt::pointer::Capabilities read_capabilities(libevdev* dev) {
+    takt::pointer::Capabilities c;
     c.rel_x = libevdev_has_event_code(dev, EV_REL, REL_X);
     c.rel_y = libevdev_has_event_code(dev, EV_REL, REL_Y);
     c.abs_x = libevdev_has_event_code(dev, EV_ABS, ABS_X);
@@ -154,10 +154,10 @@ OpenedPointer try_open_pointer(const std::string& path) {
     libevdev* dev = nullptr;
     if (libevdev_new_from_fd(fd, &dev) < 0) { close(fd); return {}; }
 
-    const keeby::pointer::DeviceKind kind = keeby::pointer::classify(read_capabilities(dev));
+    const takt::pointer::DeviceKind kind = takt::pointer::classify(read_capabilities(dev));
     libevdev_free(dev); // only needed transiently to read capability bits above --
                          // libinput re-probes the fd itself post-drop (see main()).
-    if (kind == keeby::pointer::DeviceKind::None) { close(fd); return {}; }
+    if (kind == takt::pointer::DeviceKind::None) { close(fd); return {}; }
 
     int clockid = CLOCK_MONOTONIC;
     if (ioctl(fd, EVIOCSCLOCKID, &clockid) < 0) { close(fd); return {}; }
@@ -222,7 +222,7 @@ void drop_privilege_or_die() {
     if (setgroups(1, &real_gid) != 0) {
         if (errno != EPERM) die("setgroups failed unexpectedly (not EPERM)");
         std::fprintf(stderr,
-            "keeby-inputd: setgroups() denied (EPERM, expected without CAP_SETGID): "
+            "takt-inputd: setgroups() denied (EPERM, expected without CAP_SETGID): "
             "supplementary groups inherited from the invoking session are unchanged by "
             "this process. If that session's account is itself a member of 'input', this "
             "process still has 'input' via inheritance, independent of the setgid bit just "
@@ -236,7 +236,7 @@ void drop_privilege_or_die() {
                 for (gid_t g : groups) {
                     if (g == input_group->gr_gid) {
                         std::fprintf(stderr,
-                            "keeby-inputd: NOTE: 'input' remains in this process's "
+                            "takt-inputd: NOTE: 'input' remains in this process's "
                             "supplementary groups (inherited from the invoking session, "
                             "not from this binary's setgid bit).\n");
                         break;
@@ -259,8 +259,8 @@ void drop_privilege_or_die() {
 // are precomputed constants to avoid strlen() in the handler.
 int g_probe_device_index = 0;
 char g_probe_path[32] = ""; // filled once in main(), before SIGUSR1 is armed
-constexpr char kProbeFail[] = "keeby-inputd: post-drop open() failed as expected (EACCES) — privilege drop verified live\n";
-constexpr char kProbeUnexpectedSuccess[] = "keeby-inputd: SECURITY TEST FAILURE: post-drop open() unexpectedly succeeded\n";
+constexpr char kProbeFail[] = "takt-inputd: post-drop open() failed as expected (EACCES) — privilege drop verified live\n";
+constexpr char kProbeUnexpectedSuccess[] = "takt-inputd: SECURITY TEST FAILURE: post-drop open() unexpectedly succeeded\n";
 // std::snprintf is not async-signal-safe, so g_probe_path must already be
 // a plain buffer by the time this can run -- only open/close/write here.
 void handle_probe_signal(int) {
@@ -319,7 +319,7 @@ constexpr libinput_interface kPointerInterface = {
 // stable for the context's lifetime -- setup_libinput() reserve()s the
 // vector holding these up front so it never reallocates.
 struct PointerDeviceState {
-    keeby::wire::PointerKind kind;
+    takt::wire::PointerKind kind;
     double remx = 0.0;
     double remy = 0.0;
 };
@@ -327,14 +327,14 @@ struct PointerDeviceState {
 // ponytail: hardcoded to mirror the user's OWN niri config (niri
 // src/input/mod.rs:4674-4962 apply_libinput_settings; touchpad: tap,
 // tap-button-map "left-right-middle", rest default; mouse: accel-profile
-// "flat", rest default) so keeby-inputd's forwarded deltas are computed
+// "flat", rest default) so takt-inputd's forwarded deltas are computed
 // with the same acceleration niri itself applies to the real cursor.
 // Upgrade path if this ever needs to serve a different config: pass
-// settings from keeby via argv instead of a constant mirror here.
-void apply_niri_pointer_settings(const keeby::pointer::LibinputApi& api, libinput_device* dev,
-                                  keeby::pointer::DeviceKind kind) {
+// settings from takt via argv instead of a constant mirror here.
+void apply_niri_pointer_settings(const takt::pointer::LibinputApi& api, libinput_device* dev,
+                                  takt::pointer::DeviceKind kind) {
     api.config_accel_set_speed(dev, 0.0);
-    if (kind == keeby::pointer::DeviceKind::Mouse) {
+    if (kind == takt::pointer::DeviceKind::Mouse) {
         api.config_accel_set_profile(dev, LIBINPUT_CONFIG_ACCEL_PROFILE_FLAT);
         return;
     }
@@ -354,7 +354,7 @@ void apply_niri_pointer_settings(const keeby::pointer::LibinputApi& api, libinpu
 // loop needs the same loaded function pointers to dispatch/drain events.
 struct LibinputSetup {
     libinput* ctx = nullptr;
-    keeby::pointer::LibinputApi api;
+    takt::pointer::LibinputApi api;
 };
 
 // Loads libinput (post-drop only, see libinput_loader.hpp) and adds every
@@ -365,17 +365,17 @@ struct LibinputSetup {
 LibinputSetup setup_libinput(std::vector<OpenedPointer>& pointers, std::vector<PointerDeviceState>& states) {
     LibinputSetup result;
     if (pointers.empty()) {
-        std::fprintf(stderr, "keeby-inputd: libinput: no pointer device found; keyboard-only\n");
+        std::fprintf(stderr, "takt-inputd: libinput: no pointer device found; keyboard-only\n");
         return result;
     }
-    result.api = keeby::pointer::load_libinput_api();
+    result.api = takt::pointer::load_libinput_api();
     if (!result.api.loaded()) {
-        std::fprintf(stderr, "keeby-inputd: libinput: failed to load libinput.so; keyboard-only\n");
+        std::fprintf(stderr, "takt-inputd: libinput: failed to load libinput.so; keyboard-only\n");
         return result;
     }
     libinput* li = result.api.path_create_context(&kPointerInterface, &pointers);
     if (!li) {
-        std::fprintf(stderr, "keeby-inputd: libinput: context creation failed; keyboard-only\n");
+        std::fprintf(stderr, "takt-inputd: libinput: context creation failed; keyboard-only\n");
         return result; // api.handle is left loaded but unused -- see libinput_loader.hpp
     }
     result.api.log_set_priority(li, LIBINPUT_LOG_PRIORITY_ERROR); // no event data is ever logged
@@ -385,14 +385,14 @@ LibinputSetup setup_libinput(std::vector<OpenedPointer>& pointers, std::vector<P
     for (const OpenedPointer& p : pointers) {
         libinput_device* dev = result.api.path_add_device(li, p.path.c_str());
         if (!dev) continue;
-        states.push_back({p.kind == keeby::pointer::DeviceKind::Touchpad ? keeby::wire::PointerKind::Touchpad
-                                                                          : keeby::wire::PointerKind::Mouse,
+        states.push_back({p.kind == takt::pointer::DeviceKind::Touchpad ? takt::wire::PointerKind::Touchpad
+                                                                          : takt::wire::PointerKind::Mouse,
                            0.0, 0.0});
         result.api.device_set_user_data(dev, &states.back());
         apply_niri_pointer_settings(result.api, dev, p.kind);
         ++added;
     }
-    std::fprintf(stderr, "keeby-inputd: libinput: %d of %zu pointer device(s) added\n", added, pointers.size());
+    std::fprintf(stderr, "takt-inputd: libinput: %d of %zu pointer device(s) added\n", added, pointers.size());
     if (added == 0) {
         result.api.unref(li);
         return result; // ctx stays nullptr; api stays loaded but unused, same as above
@@ -460,10 +460,10 @@ int main(int argc, char** argv) {
     std::vector<PointerDeviceState> pointer_states;
     LibinputSetup libinput_setup = setup_libinput(pointers, pointer_states);
     libinput* li = libinput_setup.ctx;
-    const keeby::pointer::LibinputApi& lapi = libinput_setup.api; // valid whenever li != nullptr
+    const takt::pointer::LibinputApi& lapi = libinput_setup.api; // valid whenever li != nullptr
 
-    keeby::wire::Message ready{};
-    ready.type = static_cast<uint8_t>(keeby::wire::MessageType::Ready);
+    takt::wire::Message ready{};
+    ready.type = static_cast<uint8_t>(takt::wire::MessageType::Ready);
     if (send(kIpcFd, &ready, sizeof(ready), MSG_NOSIGNAL) != static_cast<ssize_t>(sizeof(ready)))
         return 1; // parent already gone; nothing meaningful left to do
 
@@ -475,23 +475,23 @@ int main(int argc, char** argv) {
     pfds.push_back({device.fd, POLLIN, 0});
     if (li) pfds.push_back({lapi.get_fd(li), POLLIN, 0});
 
-    auto send_key_event = [](const keeby::KeyEvent& event) {
-        keeby::wire::Message msg{};
-        msg.type = static_cast<uint8_t>(keeby::wire::MessageType::KeyEvent);
+    auto send_key_event = [](const takt::KeyEvent& event) {
+        takt::wire::Message msg{};
+        msg.type = static_cast<uint8_t>(takt::wire::MessageType::KeyEvent);
         msg.kind = static_cast<uint8_t>(event.kind);
         msg.code = event.code;
         msg.ts_ns = event.ts_ns;
         return send(kIpcFd, &msg, sizeof(msg), MSG_NOSIGNAL) >= 0;
     };
 
-    auto send_motion = [](keeby::wire::PointerKind kind, double dx, double dy, uint64_t ts_ns) {
-        const int16_t cdx = keeby::wire::clamp_motion_component(dx);
-        const int16_t cdy = keeby::wire::clamp_motion_component(dy);
+    auto send_motion = [](takt::wire::PointerKind kind, double dx, double dy, uint64_t ts_ns) {
+        const int16_t cdx = takt::wire::clamp_motion_component(dx);
+        const int16_t cdy = takt::wire::clamp_motion_component(dy);
         if (cdx == 0 && cdy == 0) return true; // nothing to report this frame
-        keeby::wire::Message msg{};
-        msg.type = static_cast<uint8_t>(keeby::wire::MessageType::PointerMotion);
+        takt::wire::Message msg{};
+        msg.type = static_cast<uint8_t>(takt::wire::MessageType::PointerMotion);
         msg.kind = static_cast<uint8_t>(kind);
-        msg.reserved = keeby::wire::pack_motion(cdx, cdy);
+        msg.reserved = takt::wire::pack_motion(cdx, cdy);
         msg.ts_ns = ts_ns;
         return send(kIpcFd, &msg, sizeof(msg), MSG_NOSIGNAL) >= 0;
     };
@@ -514,8 +514,8 @@ int main(int argc, char** argv) {
                     continue;
                 }
                 if (ev.type == EV_KEY) {
-                    const keeby::KeyEvent key{static_cast<uint16_t>(ev.code),
-                        keeby::classify_key_value(ev.value), timeval_to_ns(ev.time)};
+                    const takt::KeyEvent key{static_cast<uint16_t>(ev.code),
+                        takt::classify_key_value(ev.value), timeval_to_ns(ev.time)};
                     if (!send_key_event(key)) { parent_gone = true; break; }
                 }
                 rc = libevdev_next_event(device.dev, LIBEVDEV_READ_FLAG_NORMAL, &ev);
@@ -540,9 +540,9 @@ int main(int argc, char** argv) {
                         // across events) -- carry_and_truncate() is what
                         // keeps repeated sub-pixel deltas from being lost.
                         const int32_t idx =
-                            keeby::pointer::carry_and_truncate(lapi.event_pointer_get_dx(pev), st->remx);
+                            takt::pointer::carry_and_truncate(lapi.event_pointer_get_dx(pev), st->remx);
                         const int32_t idy =
-                            keeby::pointer::carry_and_truncate(lapi.event_pointer_get_dy(pev), st->remy);
+                            takt::pointer::carry_and_truncate(lapi.event_pointer_get_dy(pev), st->remy);
                         if (idx != 0 || idy != 0) {
                             const uint64_t ts_ns = lapi.event_pointer_get_time_usec(pev) * 1000ull;
                             if (!send_motion(st->kind, static_cast<double>(idx), static_cast<double>(idy), ts_ns))
@@ -555,7 +555,7 @@ int main(int argc, char** argv) {
                     const enum libinput_button_state state = lapi.event_pointer_get_button_state(pev);
                     if (state == LIBINPUT_BUTTON_STATE_PRESSED || state == LIBINPUT_BUTTON_STATE_RELEASED) {
                         const uint64_t ts_ns = lapi.event_pointer_get_time_usec(pev) * 1000ull;
-                        if (const auto event = keeby::pointer::make_button_event(
+                        if (const auto event = takt::pointer::make_button_event(
                                 button, state == LIBINPUT_BUTTON_STATE_PRESSED, ts_ns);
                             event && !send_key_event(*event)) {
                             parent_gone = true;
