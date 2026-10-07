@@ -7,7 +7,7 @@
 
 #include "sample_mixer.hpp"
 
-namespace keeby {
+namespace takt {
 
 // One discoverable sound pack (see docs/008-step-2.7-sound-packs.md).
 // `dir` is empty for the synthetic built-in "default" entry, which is
@@ -19,7 +19,7 @@ struct PackInfo {
 };
 
 // Off-RT only. Parses dir/config.json -- Mechvibes v1/v2, which also
-// serves as KEEBY's own recording format -- and decodes/resamples/
+// serves as TAKT's own recording format -- and decodes/resamples/
 // normalizes every referenced audio file into a SoundBank ready for
 // SampleMixer/AudioBoundary::swap_bank. The directory is treated as
 // untrusted input: never throws, and a malformed pack, oversize config,
@@ -40,17 +40,17 @@ struct PackInfo {
 // If `warnings` is non-null, non-fatal diagnostics (skipped unknown key
 // codes, skipped missing per-key files -- repeats of the same file
 // collapsed to one entry) are appended to it instead of being printed;
-// the caller is then responsible for printing them (prefixed "keeby: ").
+// the caller is then responsible for printing them (prefixed "takt: ").
 // If `warnings` is null, load_pack prints them itself.
 std::expected<SoundBank, std::string> load_pack(const std::filesystem::path& dir,
                                                  std::vector<std::string>* warnings = nullptr);
 
 // Off-RT, cheap (no audio decoding, id/name only). Lists every pack under
-// $XDG_DATA_HOME/keeby/packs (default ~/.local/share/keeby/packs), then
-// each $XDG_DATA_DIRS entry + /keeby/packs (default
+// $XDG_DATA_HOME/takt/packs (default ~/.local/share/takt/packs), then
+// each $XDG_DATA_DIRS entry + /takt/packs (default
 // /usr/local/share:/usr/share) -- first id wins -- plus the built-in
 // "default", which always appears first. A pack directory literally
 // named "default" is reserved and skipped with a warning.
 std::vector<PackInfo> list_packs();
 
-} // namespace keeby
+} // namespace takt

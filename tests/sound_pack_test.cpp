@@ -18,13 +18,13 @@
 #include <thread>
 #include <vector>
 
-using namespace keeby;
+using namespace takt;
 namespace fs = std::filesystem;
 
 namespace {
 
 fs::path make_temp_dir(const char* suffix) {
-    std::string tmpl = std::string("/tmp/keeby-pack-test-") + suffix + "-XXXXXX";
+    std::string tmpl = std::string("/tmp/takt-pack-test-") + suffix + "-XXXXXX";
     std::vector<char> buf(tmpl.begin(), tmpl.end());
     buf.push_back('\0');
     assert(mkdtemp(buf.data()) != nullptr);
@@ -618,10 +618,10 @@ static void test_list_packs_precedence() {
 
     auto home = make_temp_dir("xdg-home");
     auto extra = make_temp_dir("xdg-dirs");
-    write_text(home / "keeby/packs/mypack/config.json", R"({"name":"Home Version"})");
-    write_text(extra / "keeby/packs/mypack/config.json", R"({"name":"Dirs Version"})"); // shadowed
-    write_text(extra / "keeby/packs/other/config.json", R"({"name":"Other"})");
-    write_text(home / "keeby/packs/default/config.json", R"({"name":"Sneaky"})"); // reserved, ignored
+    write_text(home / "takt/packs/mypack/config.json", R"({"name":"Home Version"})");
+    write_text(extra / "takt/packs/mypack/config.json", R"({"name":"Dirs Version"})"); // shadowed
+    write_text(extra / "takt/packs/other/config.json", R"({"name":"Other"})");
+    write_text(home / "takt/packs/default/config.json", R"({"name":"Sneaky"})"); // reserved, ignored
 
     setenv("XDG_DATA_HOME", home.c_str(), 1);
     setenv("XDG_DATA_DIRS", extra.c_str(), 1);

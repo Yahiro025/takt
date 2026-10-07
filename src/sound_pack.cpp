@@ -19,7 +19,7 @@
 
 #include "key_layout.hpp"
 
-namespace keeby {
+namespace takt {
 namespace {
 
 namespace fs = std::filesystem;
@@ -144,7 +144,7 @@ std::optional<DefineKey> parse_define_key(const std::string& key) {
 }
 
 // Expands one `{lo-hi}` range in a filename into every literal file name it
-// covers (KEEBY plays all of them as that key's variant set, rather than
+// covers (TAKT plays all of them as that key's variant set, rather than
 // Mechvibes' pick-one-at-load-time). No braces -> the name is returned
 // unchanged, as the sole element. An invalid or absurd range (lo > hi, or
 // spanning >= 4096 files) returns empty, which callers treat as an error.
@@ -411,7 +411,7 @@ void scan_dir_for_packs(const fs::path& base_dir, std::vector<PackInfo>& out, st
             if (!entry.is_directory(entry_ec) || entry_ec) continue;
             std::string id = entry.path().filename().string();
             if (id == "default") {
-                std::fprintf(stderr, "keeby: pack directory named 'default' in %s is reserved and ignored\n",
+                std::fprintf(stderr, "takt: pack directory named 'default' in %s is reserved and ignored\n",
                              base_dir.c_str());
                 continue;
             }
@@ -593,7 +593,7 @@ std::expected<SoundBank, std::string> load_pack(const fs::path& dir, std::vector
     if (warnings) {
         for (auto& w : local_warnings) warnings->push_back(std::move(w));
     } else {
-        for (const auto& w : local_warnings) std::fprintf(stderr, "keeby: %s\n", w.c_str());
+        for (const auto& w : local_warnings) std::fprintf(stderr, "takt: %s\n", w.c_str());
     }
     return std::move(state.bank);
 } catch (const std::exception& e) {
@@ -610,7 +610,7 @@ std::vector<PackInfo> list_packs() {
     fs::path data_home;
     if (const char* xdh = std::getenv("XDG_DATA_HOME"); xdh && *xdh) data_home = xdh;
     else if (const char* home = std::getenv("HOME"); home && *home) data_home = fs::path(home) / ".local/share";
-    if (!data_home.empty()) scan_dir_for_packs(data_home / "keeby/packs", result, seen_ids);
+    if (!data_home.empty()) scan_dir_for_packs(data_home / "takt/packs", result, seen_ids);
 
     std::string data_dirs = "/usr/local/share:/usr/share";
     if (const char* dd = std::getenv("XDG_DATA_DIRS"); dd && *dd) data_dirs = dd;
@@ -618,11 +618,11 @@ std::vector<PackInfo> list_packs() {
     while (pos <= data_dirs.size()) {
         const auto next = data_dirs.find(':', pos);
         const std::string entry = data_dirs.substr(pos, next == std::string::npos ? std::string::npos : next - pos);
-        if (!entry.empty()) scan_dir_for_packs(fs::path(entry) / "keeby/packs", result, seen_ids);
+        if (!entry.empty()) scan_dir_for_packs(fs::path(entry) / "takt/packs", result, seen_ids);
         if (next == std::string::npos) break;
         pos = next + 1;
     }
     return result;
 }
 
-} // namespace keeby
+} // namespace takt
