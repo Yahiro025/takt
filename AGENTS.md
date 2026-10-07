@@ -1,10 +1,14 @@
-# AGENTS.md — KEEBY
+# AGENTS.md — TAKT
 
 Read this first. It is the entry point for any coding agent (OpenCode, Codex, Claude) working in this repo.
 
+> Rename note: the project was renamed `keeby` → `takt` as a clean break (see
+> `docs/022-rename-to-takt.md`). Current code, packaging, and commands below use
+> `takt`; pre-rename history and recorded evidence keep their original names.
+
 ## 1. What this is
 
-KEEBY is a Linux-native clone of **Keeby** (https://getkeeby.com/ — mechanical-keyboard typing sounds) built for the user's own machine: **CachyOS (Arch) + Niri (Wayland) + noctalia (quickshell) bar**.
+TAKT is a Linux-native app inspired by **Keeby** (https://getkeeby.com/ — mechanical-keyboard typing sounds) built for the user's own machine: **CachyOS (Arch) + Niri (Wayland) + noctalia (quickshell) bar**.
 
 Stack: C++23, CMake + Ninja, GCC 16, PipeWire, libevdev, sdbus-c++ 2.3.1, GTK4 (UI processes only), gtk4-layer-shell, nlohmann-json, libsamplerate, libsndfile.
 
@@ -12,10 +16,10 @@ Stack: C++23, CMake + Ninja, GCC 16, PipeWire, libevdev, sdbus-c++ 2.3.1, GTK4 (
 
 ```
 src/
-  main.cpp                keeby entrypoint: CLI, profile switching, wires the engine
-  inputd_main.cpp          keeby-inputd: privileged helper, only thing that opens /dev/input
-  input_capture.cpp/.hpp   spawns/talks to keeby-inputd over a socketpair (wire protocol)
-  input_wire.hpp           wire structs shared with keeby-inputd (KeyEvent, PointerMotion)
+  main.cpp                takt entrypoint: CLI, profile switching, wires the engine
+  inputd_main.cpp          takt-inputd: privileged helper, only thing that opens /dev/input
+  input_capture.cpp/.hpp   spawns/talks to takt-inputd over a socketpair (wire protocol)
+  input_wire.hpp           wire structs shared with takt-inputd (KeyEvent, PointerMotion)
   key_event.hpp            KeyEvent type
   key_layout.hpp           keycode -> physical key layout table (pan, visualizer)
   event_transport.hpp      lock-free SPSC queue: InputCapture thread -> PipeWire RT callback
@@ -23,23 +27,23 @@ src/
   sample_mixer.cpp/.hpp    in-memory WAV mixing (press/release samples, pan, tone filter)
   sound_pack.cpp/.hpp      Mechvibes + native sound-pack loading (config.json v1/v2)
   engine_controller.cpp/.hpp  composes InputCapture+AudioBoundary+SampleMixer, profile control
-  control_service.cpp/.hpp    D-Bus org.keeby.Control1 (settings + `keeby ctl` API)
+  control_service.cpp/.hpp    D-Bus org.takt.Control1 (settings + `takt ctl` API)
   dbus_menu.cpp/.hpp          StatusNotifierItem + DBusMenu tray implementation
   tray_service.cpp/.hpp       tray menu build/dispatch logic
-  settings.cpp/.hpp           ~/.config/keeby/settings.ini read/write
-  visualizer_service.cpp/.hpp spawns keeby-visualizer, sends it VizMessages
+  settings.cpp/.hpp           ~/.config/takt/settings.ini read/write
+  visualizer_service.cpp/.hpp spawns takt-visualizer, sends it VizMessages
   visualizer_wire.hpp         wire protocol for the visualizer overlay process
   paths.hpp                   asset-dir / helper-path resolution (dev vs installed)
-  ui/            keeby-settings GTK4 window (app, tabs, sound_controls, visualizer_tab,
+  ui/            takt-settings GTK4 window (app, tabs, sound_controls, visualizer_tab,
                  systemctl.cpp, kbus_client.cpp = GDBus client of Control1)
-  visualizer/    keeby-visualizer GTK4 + layer-shell overlay (viz_app, viz_layout,
+  visualizer/    takt-visualizer GTK4 + layer-shell overlay (viz_app, viz_layout,
                  viz_dismiss, viz_position, viz_backdrop_css)
-tests/           one *_test.cpp per src module, plus fake_inputd.cpp, fake_keeby_service.cpp,
-                 fake_keeby_visualizer.cpp (test doubles so no root/hardware/session-bus needed),
+tests/           one *_test.cpp per src module, plus fake_inputd.cpp, fake_takt_service.cpp,
+                 fake_takt_visualizer.cpp (test doubles so no root/hardware/session-bus needed),
                  visualizer_backdrop_test.cpp (headless broadway red/green for the backdrop CSS)
 assets/          built-in click/release .wav samples + icons/, generate_variants.py
-packaging/       keeby.service, keeby.desktop, keeby.conf (sysusers), packaging/arch/PKGBUILD
-scripts/         fetch-mechvibes-packs.sh, install-/uninstall-keeby-inputd.sh
+packaging/       takt.service, takt.desktop, takt.conf (sysusers), packaging/arch/PKGBUILD
+scripts/         fetch-mechvibes-packs.sh, install-/uninstall-takt-inputd.sh
 docs/            numbered step reports (001-013, see below) plus:
   PRD.md, BRD.md, SDD.md, DSD.md, idea.md   — product/business/software/design docs (parallel work)
 HANDOFF.md       current status + exactly where to resume — READ THIS NEXT
@@ -49,10 +53,12 @@ Doc index (`docs/`): 001 core feasibility spec · 002 input->audio boundary (Ste
 003 sample mixer (2.2) · 004 sound fidelity/variant selection (2.3) · 005 desktop shell (2.4) ·
 006 security/permissions model (2.5, long — the privilege-drop design) · 007 sound engine v2,
 all keys + pan (2.6) · 008 sound packs / Mechvibes import (2.7) · 009 tray+ctl+settings wiring
-(2.8) · 010 pacman packaging (2.9) · 011 tone filter + Control1 API · 012 keeby-settings window ·
+(2.8) · 010 pacman packaging (2.9) · 011 tone filter + Control1 API · 012 takt-settings window ·
 013-visualizer.md engine half / 013-visualizer-app.md overlay half of the on-screen keyboard ·
 014-cursor-follow-ripple.md (0.1.0-5) · 015-visualizer-backdrop.md (0.1.0-6) ·
-016-touchpad-follow-stability.md (0.1.0-7) · 017-exact-cursor-tracking.md (0.1.0-8).
+016-touchpad-follow-stability.md (0.1.0-7) · 017-exact-cursor-tracking.md (0.1.0-8) ·
+018-keeby-sounds-and-volume.md · 019-settings-window-scroll.md ·
+020-imported-playback-fidelity.md · 021-brag-launch-video.md · 022-rename-to-takt.md.
 `docs/research/001-linux-input-audio-feasibility.md` is background research, not a step report.
 
 ## 2. Build, test, verify
@@ -86,8 +92,8 @@ git diff --check
 git ls-files --others --exclude-standard -z | xargs -0 -r grep -nP '[ \t]+$'
 ```
 
-Sound-pack sanity check: `./build/integ-rel/keeby --check-profiles` (loads every profile in
-`~/.local/share/keeby/packs`, must succeed for all of them).
+Sound-pack sanity check: `./build/integ-rel/takt --check-profiles` (loads every profile in
+`~/.local/share/takt/packs`, must succeed for all of them).
 
 Packaging (builds from the **working tree**, not git HEAD — see the PKGBUILD comment):
 ```
@@ -105,13 +111,13 @@ Bump `pkgrel` in `packaging/arch/PKGBUILD` before every package build that ships
 - The PipeWire RT audio path (`audio_boundary.cpp`'s callback, everything it calls) must do
   zero allocation, zero locks, zero syscalls, zero IPC, zero exceptions. Verify with
   Release + ASAN/UBSAN + TSAN before calling it done.
-- Keystrokes are confidential. Only `keeby-inputd` may touch `/dev/input`. Never send raw key
+- Keystrokes are confidential. Only `takt-inputd` may touch `/dev/input`. Never send raw key
   data over D-Bus, named sockets, or into logs.
-- Any privilege-scope change (e.g. widening what `keeby-inputd` opens) needs explicit user
+- Any privilege-scope change (e.g. widening what `takt-inputd` opens) needs explicit user
   approval first — see docs/006.
 - Ask before killing any process you didn't start yourself.
-- No Qt, anywhere. GTK4 is allowed only in `keeby-settings` and `keeby-visualizer` — never in
-  the engine (`keeby`, `keeby-inputd`).
+- No Qt, anywhere. GTK4 is allowed only in `takt-settings` and `takt-visualizer` — never in
+  the engine (`takt`, `takt-inputd`).
 - Never capture the whole screen. Crop screenshots to the window/overlay (e.g. `grim -g`,
   focusing the window first with `niri msg action focus-window --id <id>`).
 - Minimal comments: only a non-obvious "why", never a restatement of the code.

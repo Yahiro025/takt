@@ -1,48 +1,62 @@
-# KEEBY — Handoff (2026-09-26)
+# TAKT — Handoff (2026-09-26, renamed 2026-10-02)
+
+> Rename note (2026-10-02): the project was renamed `keeby` → `takt` as a clean
+> break — see `docs/022-rename-to-takt.md`. Binaries, D-Bus names, config/pack
+> paths, the package, and the `takt` group all use the new name; the next code
+> package must use `pkgrel=13`. Entries below dated before the rename keep their
+> original `keeby` names as recorded evidence. The installed `keeby 0.1.0-11`
+> package is unaffected by the source rename until the user replaces it.
 
 For the next agent continuing this project. Read this whole file before touching anything.
 
-## Current next step (2026-10-01)
+## Current next step (2026-10-06)
 
-The source audit and imported-playback findings are in [research report 003](docs/research/003-keeby-playback-fidelity.md) and [report 020](docs/020-imported-playback-fidelity.md). The merged playback correction passed Release 20/20, ASAN/UBSAN 20/20, TSAN 16/16 (four documented exclusions), 45/45 profile-load checks, the independent RED/GREEN fixture, the 2,700-row render/source checks, and the 26-profile mapping/render audit (12,864 mapped key-direction entries; 25,480 mapped variant references; zero failures). Package `0.1.0-12` is built and verified but not installed. Package `0.1.0-11`, including the settings-window scrolling change in [report 019](docs/019-settings-window-scroll.md), remains installed and `keeby.service` is active; `pacman -Q keeby` reports `0.1.0-11`. Package 12 SHA-256 is `7c68cbb1468c872eb668fb17c6a873ae78f3e57413b566c8a500df6c8610238f`. Any future code package must use `pkgrel=13`. Headless geometry QA verified the bounded view and full Sound-row reachability, while the user's desktop visual check remains pending. Fresh helper-security evidence, live button/Fn capture, exact cursor-tracking visual acceptance, and controlled listening remain open. Read §6g for the live install and acceptance steps.
+Continue the native-orchestration prerequisites in [report 024](docs/024-native-orchestration-prerequisites.md) for the scoped Phase 0/1/2 portability work in [report 023](docs/023-cross-platform-architecture-plan.md). The key/build inventories and interactive CommandCode plan corrections have retained evidence. The interactive Muse export records five completed read/tool-call turns but no persisted final substantive review response, so it remains limited historical evidence rather than review completion or approval. The user now selects Luna High and permits Gemini High; no browser or desktop automation is authorized or needed here. The Gemini 3.8 Flash High independent static review of the isolated Phase 0 patch found no issues, but does not constitute compilation/runtime or Linux Release/ASAN/UBSAN/TSAN acceptance. The complete own-session usage-reset audit did not identify a reset trigger; it found no dedicated reset action in the audited record, and no account/provider usage-window or reset trace was available. Treat the user's reported Codex usage-limit reset as ground truth; do not claim it did not happen, that an automatic reset is proved, or assert a cause.
 
-## 1. What KEEBY is
+The isolated Phase 0 candidate patch remains at `build/wt/LunaPrivacyPhaseZero.patch` (SHA-256 `8adad1f9aa142f272d4006980796a46d483c8f3f5ab562d768e63041777f295f`; four source/test paths). It is not integrated, compiled, runtime-tested, or accepted. Linux Release, ASAN/UBSAN, and TSAN remain NOT RUN. Phase 0 must be verified before Phase 1; Phase 2 remains blocked until Phase 1 verification. No phase implementation is claimed complete here. WSL features are installed/enabled, but `wsl --install -d archlinux --no-launch` stopped at the reboot-required boundary; no automatic restart or runnable Arch distro is established. The exact next Linux prerequisite is the user's Windows restart when ready, after which native-owned WSL/Arch setup resumes; do not reboot or ask the user to install the project manually.
 
-A Linux-native clone of **Keeby** (https://getkeeby.com/ — mechanical-keyboard typing sounds, macOS/Windows) for the user's own machine: **CachyOS (Arch) + Niri Wayland compositor + noctalia (quickshell) bar**. C++23, CMake + Ninja, GCC 16, PipeWire, libevdev, sdbus-c++ 2.3.1, GTK4 (UI only), gtk4-layer-shell (overlay), nlohmann-json, libsamplerate, libsndfile.
+Windows provisioning is limited to the throwaway MSVC C++23 `std::expected` smoke and installed CMake/Ninja/MSVC toolchain; this is not project/header acceptance. No Linux configure/build, tests, profile/parity/sanitizer gates, or source-phase merges occurred. Existing Linux/package results below remain historical: package 0.1.0-11 installed, 0.1.0-12 built but not installed, and the next shipping code package must use `pkgrel=13`.
 
-Goal set by the user: "build this keeby for my cachyOS", and later: make the UI and the pop-up keyboard "look exactly like keeby", replicating **everything in their screen recording** of getkeeby.com's pop-up keyboard (`~/Videos/recording_2026-09-25_22.12.31.mp4`), including cursor-following, the 3D tilt, and the "water-drop" ripple effect.
+Historical playback evidence remains in [research report 003](docs/research/003-keeby-playback-fidelity.md) and [report 020](docs/020-imported-playback-fidelity.md). The merged playback correction's Release 20/20, ASAN/UBSAN 20/20, TSAN 16/16, profile, fixture, and catalog/render results are historical and were not rerun for this work. Package 12 is not installed; package 11 remains installed as previously recorded.
+
+## 1. What TAKT is
+
+A Linux-native app inspired by **Keeby** (https://getkeeby.com/ — mechanical-keyboard typing sounds, macOS/Windows) for the user's own machine: **CachyOS (Arch) + Niri Wayland compositor + noctalia (quickshell) bar**. C++23, CMake + Ninja, GCC 16, PipeWire, libevdev, sdbus-c++ 2.3.1, GTK4 (UI only), gtk4-layer-shell (overlay), nlohmann-json, libsamplerate, libsndfile.
+
+Goal set by the user: "build this keeby for my cachyOS", and later: make the UI and the pop-up keyboard "look exactly like keeby", replicating **everything in their screen recording** of getkeeby.com's pop-up keyboard (`~/Videos/recording_2026-09-25_22.12.31.mp4`), including cursor-following, the 3D tilt, and the "water-drop" ripple effect. (Pre-rename wording kept verbatim; the product is now named takt.)
 
 ## 2. How the user works (follow these — they have enforced them repeatedly)
 
 - **Never stage, commit, or push unless the user explicitly says so.** The last commit is still `0e0d8bd feat: complete step 2.2 sample mixer`; everything since (69 paths) is uncommitted in the working tree. Offer to commit; don't do it.
 - **No PASS without live evidence.** Unit tests are not enough. When a check needs the user (sudo, installing, rebooting, listening, looking at the screen), stop, give exact commands, and ask for the output.
 - **The PipeWire realtime path must stay free** of allocation, locks, syscalls, IPC and exceptions. Verify every merge with Release + ASAN/UBSAN + TSAN, plus `git diff --check`.
-- **Security matters**: raw keystrokes are confidential. Only `keeby-inputd` touches `/dev/input`. Never send keystrokes over D-Bus or any named socket. Scope changes to privileges need the user's explicit approval (see docs/006).
+- **Security matters**: raw keystrokes are confidential. Only `takt-inputd` touches `/dev/input`. Never send keystrokes over D-Bus or any named socket. Scope changes to privileges need the user's explicit approval (see docs/006).
 - **Ask before killing any process** you didn't start.
-- **No Qt.** GTK4 is allowed only for the UI processes (`keeby-settings`, `keeby-visualizer`), never in the engine.
+- **No Qt.** GTK4 is allowed only for the UI processes (`takt-settings`, `takt-visualizer`), never in the engine.
 - **Working style the user asked for**: the top model acts as **orchestrator/supervisor only** — it spawns worker subagents (in parallel when independent), then verifies their work (reads diffs, reruns tests, checks screenshots) before merging. Workers get self-contained briefs with file paths, constraints and acceptance criteria.
 - **Screenshots: never capture the user's whole screen** (a worker once captured private content). Crop to the window/overlay (`grim -g`, and focus the window with `niri msg action focus-window --id <id>` right before capturing).
 
 ## 3. Architecture (current)
 
 ```
-keyboard ─▶ keeby-inputd (setgid input, drops privilege after opening devices)
+keyboard ─▶ takt-inputd (setgid input, drops privilege after opening devices)
               │ 16-byte wire msgs over a private socketpair (fd 3)
               ▼
-            keeby (unprivileged main process, systemd user service)
+            takt (unprivileged main process, systemd user service)
               ├─ InputCapture thread ─▶ SPSC EventTransport ─▶ PipeWire RT callback
               │                                               (AudioBoundary → SampleMixer:
               │                                                per-key press/release samples,
               │                                                stereo pan, tone filter)
-              ├─ tap ─▶ VisualizerService ─▶ keeby-visualizer (child, private socketpair fd 3,
+              ├─ tap ─▶ VisualizerService ─▶ takt-visualizer (child, private socketpair fd 3,
               │                               8-byte VizMessages; GTK4 + layer-shell overlay)
-              ├─ D-Bus session bus: org.keeby.Keeby
-              │     /org/keeby/Keeby  org.keeby.Control1 (ctl + settings window)
+              ├─ D-Bus session bus: org.takt.Takt
+              │     /org/takt/Takt  org.takt.Control1 (ctl + settings window)
               │     StatusNotifierItem + DBusMenu tray at /MenuBar
-              └─ settings: ~/.config/keeby/settings.ini
-keeby-settings (GTK4 window, separate process, GDBus client of Control1)
-keeby ctl ...  (CLI client), keeby --list-profiles / --check-profiles
+              └─ settings: ~/.config/takt/settings.ini
+takt-settings (GTK4 window, separate process, GDBus client of Control1)
+takt ctl ...  (CLI client), takt --list-profiles / --check-profiles
 ```
+(Pre-rename entries elsewhere in this file still show the old `keeby` names.)
 
 Key docs (all in `docs/`, read the relevant one before changing an area):
 - 006 security model (Steps 2.5, 2.5B, 2.5C); needs a pointer-scope section (see §6)

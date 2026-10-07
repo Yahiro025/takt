@@ -1,6 +1,6 @@
-# KEEBY sounds
+# TAKT sounds
 
-Terms used when comparing Keeby's recordings with KEEBY's sound profiles.
+Terms used when comparing Keeby's recordings with TAKT's sound profiles.
 
 ## Language
 
