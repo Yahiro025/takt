@@ -5,7 +5,7 @@
 
 #include "settings_logic.hpp"
 
-namespace keeby::ui {
+namespace takt::ui {
 namespace {
 
 constexpr double kPadSize = 176.0;
@@ -25,7 +25,7 @@ void rounded_rect(cairo_t* cr, double x, double y, double w, double h, double r)
 // --- Volume pill --------------------------------------------------------
 
 struct PillState {
-    KeebyClient* client = nullptr;
+    TaktClient* client = nullptr;
     double volume = 1.0; // [0,1]
     bool dragging = false;
     Throttle throttle{std::chrono::milliseconds(static_cast<int>(kThrottleMs))};
@@ -119,7 +119,7 @@ void pill_drag_end(GtkGestureDrag* gesture, double, double offset_y, gpointer da
 // --- Tone pad -------------------------------------------------------------
 
 struct PadState {
-    KeebyClient* client = nullptr;
+    TaktClient* client = nullptr;
     Tone tone{};
     bool dragging = false;
     Throttle throttle{std::chrono::milliseconds(static_cast<int>(kThrottleMs))};
@@ -215,7 +215,7 @@ void pad_double_click(GtkGestureClick*, gint n_press, double, double, gpointer d
 
 } // namespace
 
-GtkWidget* create_volume_pill(KeebyClient* client) {
+GtkWidget* create_volume_pill(TaktClient* client) {
     GtkWidget* area = gtk_drawing_area_new();
     gtk_widget_set_size_request(area, static_cast<int>(kPillWidth), static_cast<int>(kPillHeight));
     auto* st = new PillState{client};
@@ -245,7 +245,7 @@ bool volume_pill_is_dragging(GtkWidget* pill) {
     return st->dragging;
 }
 
-GtkWidget* create_tone_pad(KeebyClient* client) {
+GtkWidget* create_tone_pad(TaktClient* client) {
     GtkWidget* area = gtk_drawing_area_new();
     gtk_widget_set_size_request(area, static_cast<int>(kPadSize), static_cast<int>(kPadSize));
     auto* st = new PadState{client};
@@ -279,4 +279,4 @@ bool tone_pad_is_dragging(GtkWidget* pad) {
     return st->dragging;
 }
 
-} // namespace keeby::ui
+} // namespace takt::ui

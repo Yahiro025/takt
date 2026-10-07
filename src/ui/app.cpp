@@ -8,7 +8,7 @@
 #include "systemctl.hpp"
 #include "tabs.hpp"
 
-namespace keeby::ui {
+namespace takt::ui {
 namespace {
 
 const char* kCss = R"CSS(
@@ -99,7 +99,7 @@ GtkWidget* build_switcher(AppContext& ctx) {
     // ponytail: dev/screenshot-only convenience, not part of the design spec
     // -- lets the verification script land on any tab deterministically
     // without needing Wayland input automation. Defaults to General.
-    const char* initial_tab = std::getenv("KEEBY_SETTINGS_TAB");
+    const char* initial_tab = std::getenv("TAKT_SETTINGS_TAB");
     const std::string requested = initial_tab ? initial_tab : "";
     GtkWidget* start_btn = general_btn;
     const char* start_name = kGeneral;
@@ -122,7 +122,7 @@ GtkWidget* build_switcher(AppContext& ctx) {
     return box;
 }
 
-void start_clicked(GtkButton*, gpointer) { systemctl_user_async({"start", "keeby.service"}); }
+void start_clicked(GtkButton*, gpointer) { systemctl_user_async({"start", "takt.service"}); }
 
 GtkWidget* build_not_running_card() {
     GtkWidget* card = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
@@ -130,7 +130,7 @@ GtkWidget* build_not_running_card() {
     gtk_widget_set_margin_start(card, 16);
     gtk_widget_set_margin_end(card, 16);
     gtk_widget_set_margin_top(card, 16);
-    GtkWidget* label = gtk_label_new("KEEBY isn't running");
+    GtkWidget* label = gtk_label_new("TAKT isn't running");
     gtk_widget_add_css_class(label, "kb-heading");
     GtkWidget* start = gtk_button_new_with_label("Start");
     gtk_widget_add_css_class(start, "kb-start");
@@ -223,7 +223,7 @@ GtkWidget* build_window(GtkApplication* app, AppContext& ctx) {
     install_css();
 
     ctx.window = gtk_application_window_new(app);
-    gtk_window_set_title(GTK_WINDOW(ctx.window), "KEEBY Settings");
+    gtk_window_set_title(GTK_WINDOW(ctx.window), "TAKT Settings");
     gtk_window_set_default_size(GTK_WINDOW(ctx.window), 440, 560);
     gtk_window_set_resizable(GTK_WINDOW(ctx.window), FALSE);
 
@@ -258,4 +258,4 @@ GtkWidget* build_window(GtkApplication* app, AppContext& ctx) {
     return ctx.window;
 }
 
-} // namespace keeby::ui
+} // namespace takt::ui

@@ -1,4 +1,4 @@
-// Pure-logic unit tests for keeby-settings: brand grouping, deterministic
+// Pure-logic unit tests for takt-settings: brand grouping, deterministic
 // switch color, tone-pad coordinate mapping/clamping, and update throttling.
 // No display, no D-Bus, no GTK -- runs anywhere.
 
@@ -8,7 +8,7 @@
 #include <cmath>
 #include <cstdio>
 
-using namespace keeby::ui;
+using namespace takt::ui;
 
 namespace {
 

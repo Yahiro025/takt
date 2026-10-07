@@ -4,7 +4,7 @@
 
 #include "app.hpp"
 
-namespace keeby::ui {
+namespace takt::ui {
 
 GtkWidget* build_general_tab(AppContext& ctx);
 GtkWidget* build_sound_tab(AppContext& ctx);
@@ -20,4 +20,4 @@ void rebuild_switches_list(AppContext& ctx);
 // GetVisualizer refresh.
 void refresh_position_tiles(AppContext& ctx);
 
-} // namespace keeby::ui
+} // namespace takt::ui

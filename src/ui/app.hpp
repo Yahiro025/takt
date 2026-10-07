@@ -8,13 +8,13 @@
 
 #include "kbus_client.hpp"
 
-namespace keeby::ui {
+namespace takt::ui {
 
 // Everything the running window needs; one instance lives for the
 // process's lifetime, owned by main() and threaded through the GTK
 // callbacks as a raw pointer (GTK's C API leaves no room for RAII there).
 struct AppContext {
-    KeebyClient client;
+    TaktClient client;
 
     GtkWidget* window = nullptr;
     GtkWidget* stack = nullptr;        // "general" / "sound" / "visualizer" pages
@@ -69,4 +69,4 @@ void refresh_from_engine(AppContext& ctx);
 
 void set_engine_available(AppContext& ctx, bool available);
 
-} // namespace keeby::ui
+} // namespace takt::ui

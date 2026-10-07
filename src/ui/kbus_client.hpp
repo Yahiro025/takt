@@ -1,10 +1,10 @@
 #pragma once
 
-// Async GDBus client for org.keeby.Control1, used only by keeby-settings.
+// Async GDBus client for org.takt.Control1, used only by takt-settings.
 // All calls are non-blocking (GDBusProxy async calls integrated with the
 // GLib main loop GTK already runs) so the UI never freezes waiting on the
-// engine. Bus name defaults to "org.keeby.Keeby" and is overridable via the
-// KEEBY_BUS_NAME env var (tests point this at a private fake service).
+// engine. Bus name defaults to "org.takt.Takt" and is overridable via the
+// TAKT_BUS_NAME env var (tests point this at a private fake service).
 
 #include <gio/gio.h>
 
@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace keeby::ui {
+namespace takt::ui {
 
 std::string default_bus_name();
 
@@ -36,15 +36,15 @@ struct VisualizerState {
     double follow_speed = 1.0; // [0.1, 4.0]; follow-cursor speed multiplier
 };
 
-// Thin wrapper around one GDBusProxy targeting org.keeby.Control1 at
-// /org/keeby/Keeby on the session bus. Watches the bus name so callers
-// learn when KEEBY starts/stops without polling.
-class KeebyClient {
+// Thin wrapper around one GDBusProxy targeting org.takt.Control1 at
+// /org/takt/Takt on the session bus. Watches the bus name so callers
+// learn when TAKT starts/stops without polling.
+class TaktClient {
 public:
-    explicit KeebyClient(std::string bus_name = default_bus_name());
-    ~KeebyClient();
-    KeebyClient(const KeebyClient&) = delete;
-    KeebyClient& operator=(const KeebyClient&) = delete;
+    explicit TaktClient(std::string bus_name = default_bus_name());
+    ~TaktClient();
+    TaktClient(const TaktClient&) = delete;
+    TaktClient& operator=(const TaktClient&) = delete;
 
     // Called (possibly more than once) whenever the name gains/loses an
     // owner, including once synchronously-soon after construction with the
@@ -63,7 +63,7 @@ public:
     void list_profiles_detailed(std::function<void(bool ok, std::vector<std::pair<std::string, std::string>>)> done);
     void toggle(std::function<void(bool ok, bool enabled)> done);
     // `done` reports success/failure; on failure `error` holds the D-Bus
-    // error message (e.g. from org.keeby.Error.ProfileFailed).
+    // error message (e.g. from org.takt.Error.ProfileFailed).
     void set_profile(const std::string& id, std::function<void(bool ok, std::string error)> done);
 
     // Fire-and-forget setters: no result the UI needs to act on beyond the
@@ -96,4 +96,4 @@ private:
     std::function<void()> state_changed_cb_;
 };
 
-} // namespace keeby::ui
+} // namespace takt::ui

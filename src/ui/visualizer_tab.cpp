@@ -14,7 +14,7 @@
 
 #include "settings_logic.hpp"
 
-namespace keeby::ui {
+namespace takt::ui {
 namespace {
 
 // Index 0 is the new "Follow Cursor" tile; 1..6 are the pre-existing 6
@@ -219,7 +219,11 @@ void refresh_position_tiles(AppContext& ctx) {
         }
     }
     if (ctx.viz_follow_speed_row) {
+#ifdef _WIN32
+        gtk_widget_set_visible(ctx.viz_follow_speed_row, FALSE);
+#else
         gtk_widget_set_visible(ctx.viz_follow_speed_row, ctx.viz_position == "follow-cursor");
+#endif
     }
 }
 
@@ -294,7 +298,7 @@ GtkWidget* build_visualizer_tab(AppContext& ctx) {
     gtk_widget_set_margin_top(heading, 6);
     gtk_box_append(GTK_BOX(page), heading);
 
-    // 4 + 3 layout, like Keeby: Follow Cursor + the 3 top positions, then
+    // 4 + 3 layout, like Takt: Follow Cursor + the 3 top positions, then
     // the 3 bottom positions.
     GtkWidget* rows = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
     GtkWidget* row1 = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
@@ -309,4 +313,4 @@ GtkWidget* build_visualizer_tab(AppContext& ctx) {
     return page;
 }
 
-} // namespace keeby::ui
+} // namespace takt::ui

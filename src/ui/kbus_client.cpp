@@ -2,25 +2,25 @@
 
 #include <cstdlib>
 
-namespace keeby::ui {
+namespace takt::ui {
 namespace {
 
-constexpr const char* kObjectPath = "/org/keeby/Keeby";
-constexpr const char* kInterface = "org.keeby.Control1";
+constexpr const char* kObjectPath = "/org/takt/Takt";
+constexpr const char* kInterface = "org.takt.Control1";
 
 } // namespace
 
 std::string default_bus_name() {
-    const char* env = std::getenv("KEEBY_BUS_NAME");
-    return (env && *env) ? env : "org.keeby.Keeby";
+    const char* env = std::getenv("TAKT_BUS_NAME");
+    return (env && *env) ? env : "org.takt.Takt";
 }
 
-KeebyClient::KeebyClient(std::string bus_name) : bus_name_(std::move(bus_name)) {
+TaktClient::TaktClient(std::string bus_name) : bus_name_(std::move(bus_name)) {
     watch_id_ = g_bus_watch_name(G_BUS_TYPE_SESSION, bus_name_.c_str(), G_BUS_NAME_WATCHER_FLAGS_NONE,
-                                  &KeebyClient::on_name_appeared, &KeebyClient::on_name_vanished, this, nullptr);
+                                  &TaktClient::on_name_appeared, &TaktClient::on_name_vanished, this, nullptr);
 }
 
-KeebyClient::~KeebyClient() {
+TaktClient::~TaktClient() {
     if (watch_id_) g_bus_unwatch_name(watch_id_);
     if (proxy_) {
         if (signal_handler_id_) g_signal_handler_disconnect(proxy_, signal_handler_id_);
@@ -28,21 +28,21 @@ KeebyClient::~KeebyClient() {
     }
 }
 
-void KeebyClient::on_availability_changed(std::function<void(bool)> cb) {
+void TaktClient::on_availability_changed(std::function<void(bool)> cb) {
     availability_cb_ = std::move(cb);
     if (availability_cb_) availability_cb_(is_available());
 }
 
-void KeebyClient::on_state_changed(std::function<void()> cb) { state_changed_cb_ = std::move(cb); }
+void TaktClient::on_state_changed(std::function<void()> cb) { state_changed_cb_ = std::move(cb); }
 
-void KeebyClient::on_name_appeared(GDBusConnection*, const gchar*, const gchar*, gpointer user_data) {
-    auto* self = static_cast<KeebyClient*>(user_data);
+void TaktClient::on_name_appeared(GDBusConnection*, const gchar*, const gchar*, gpointer user_data) {
+    auto* self = static_cast<TaktClient*>(user_data);
     g_dbus_proxy_new_for_bus(G_BUS_TYPE_SESSION, G_DBUS_PROXY_FLAGS_NONE, nullptr, self->bus_name_.c_str(),
-                              kObjectPath, kInterface, nullptr, &KeebyClient::on_proxy_ready, self);
+                              kObjectPath, kInterface, nullptr, &TaktClient::on_proxy_ready, self);
 }
 
-void KeebyClient::on_proxy_ready(GObject*, GAsyncResult* res, gpointer user_data) {
-    auto* self = static_cast<KeebyClient*>(user_data);
+void TaktClient::on_proxy_ready(GObject*, GAsyncResult* res, gpointer user_data) {
+    auto* self = static_cast<TaktClient*>(user_data);
     GError* error = nullptr;
     GDBusProxy* proxy = g_dbus_proxy_new_for_bus_finish(res, &error);
     if (!proxy) {
@@ -55,12 +55,12 @@ void KeebyClient::on_proxy_ready(GObject*, GAsyncResult* res, gpointer user_data
     }
     self->proxy_ = proxy;
     self->signal_handler_id_ =
-        g_signal_connect(self->proxy_, "g-signal", G_CALLBACK(&KeebyClient::on_g_signal), self);
+        g_signal_connect(self->proxy_, "g-signal", G_CALLBACK(&TaktClient::on_g_signal), self);
     if (self->availability_cb_) self->availability_cb_(true);
 }
 
-void KeebyClient::on_name_vanished(GDBusConnection*, const gchar*, gpointer user_data) {
-    auto* self = static_cast<KeebyClient*>(user_data);
+void TaktClient::on_name_vanished(GDBusConnection*, const gchar*, gpointer user_data) {
+    auto* self = static_cast<TaktClient*>(user_data);
     if (self->proxy_) {
         if (self->signal_handler_id_) g_signal_handler_disconnect(self->proxy_, self->signal_handler_id_);
         g_object_unref(self->proxy_);
@@ -70,12 +70,12 @@ void KeebyClient::on_name_vanished(GDBusConnection*, const gchar*, gpointer user
     if (self->availability_cb_) self->availability_cb_(false);
 }
 
-void KeebyClient::on_g_signal(GDBusProxy*, const gchar*, const gchar* signal, GVariant*, gpointer user_data) {
-    auto* self = static_cast<KeebyClient*>(user_data);
+void TaktClient::on_g_signal(GDBusProxy*, const gchar*, const gchar* signal, GVariant*, gpointer user_data) {
+    auto* self = static_cast<TaktClient*>(user_data);
     if (g_strcmp0(signal, "StateChanged") == 0 && self->state_changed_cb_) self->state_changed_cb_();
 }
 
-void KeebyClient::call(const char* method, GVariant* params, RawDone done) {
+void TaktClient::call(const char* method, GVariant* params, RawDone done) {
     if (!proxy_) {
         if (params) g_variant_unref(g_variant_ref_sink(params));
         if (done) done(nullptr, nullptr);
@@ -96,7 +96,7 @@ void KeebyClient::call(const char* method, GVariant* params, RawDone done) {
         ctx);
 }
 
-void KeebyClient::get_state(std::function<void(bool, EngineState)> done) {
+void TaktClient::get_state(std::function<void(bool, EngineState)> done) {
     call("GetState", nullptr, [done = std::move(done)](GVariant* result, GError* error) {
         if (!result || error) {
             if (done) done(false, EngineState{});
@@ -113,7 +113,7 @@ void KeebyClient::get_state(std::function<void(bool, EngineState)> done) {
     });
 }
 
-void KeebyClient::get_visualizer(std::function<void(bool, VisualizerState)> done) {
+void TaktClient::get_visualizer(std::function<void(bool, VisualizerState)> done) {
     call("GetVisualizer", nullptr, [done = std::move(done)](GVariant* result, GError* error) {
         if (!result || error) {
             if (done) done(false, VisualizerState{});
@@ -134,7 +134,7 @@ void KeebyClient::get_visualizer(std::function<void(bool, VisualizerState)> done
     });
 }
 
-void KeebyClient::get_tone(std::function<void(bool, double, double)> done) {
+void TaktClient::get_tone(std::function<void(bool, double, double)> done) {
     call("GetTone", nullptr, [done = std::move(done)](GVariant* result, GError* error) {
         if (!result || error) {
             if (done) done(false, 0.0, 0.0);
@@ -146,7 +146,7 @@ void KeebyClient::get_tone(std::function<void(bool, double, double)> done) {
     });
 }
 
-void KeebyClient::get_info(std::function<void(bool, EngineInfo)> done) {
+void TaktClient::get_info(std::function<void(bool, EngineInfo)> done) {
     call("GetInfo", nullptr, [done = std::move(done)](GVariant* result, GError* error) {
         if (!result || error) {
             if (done) done(false, EngineInfo{});
@@ -163,7 +163,7 @@ void KeebyClient::get_info(std::function<void(bool, EngineInfo)> done) {
     });
 }
 
-void KeebyClient::list_profiles_detailed(
+void TaktClient::list_profiles_detailed(
     std::function<void(bool, std::vector<std::pair<std::string, std::string>>)> done) {
     call("ListProfilesDetailed", nullptr, [done = std::move(done)](GVariant* result, GError* error) {
         std::vector<std::pair<std::string, std::string>> profiles;
@@ -186,7 +186,7 @@ void KeebyClient::list_profiles_detailed(
     });
 }
 
-void KeebyClient::toggle(std::function<void(bool, bool)> done) {
+void TaktClient::toggle(std::function<void(bool, bool)> done) {
     call("Toggle", nullptr, [done = std::move(done)](GVariant* result, GError* error) {
         if (!result || error) {
             if (done) done(false, false);
@@ -198,7 +198,7 @@ void KeebyClient::toggle(std::function<void(bool, bool)> done) {
     });
 }
 
-void KeebyClient::set_profile(const std::string& id, std::function<void(bool, std::string)> done) {
+void TaktClient::set_profile(const std::string& id, std::function<void(bool, std::string)> done) {
     call("SetProfile", g_variant_new("(s)", id.c_str()),
          [done = std::move(done)](GVariant*, GError* error) {
              if (error) {
@@ -209,30 +209,30 @@ void KeebyClient::set_profile(const std::string& id, std::function<void(bool, st
          });
 }
 
-void KeebyClient::set_enabled(bool enabled) { call("SetEnabled", g_variant_new("(b)", enabled), nullptr); }
+void TaktClient::set_enabled(bool enabled) { call("SetEnabled", g_variant_new("(b)", enabled), nullptr); }
 
-void KeebyClient::set_volume(double volume) { call("SetVolume", g_variant_new("(d)", volume), nullptr); }
+void TaktClient::set_volume(double volume) { call("SetVolume", g_variant_new("(d)", volume), nullptr); }
 
-void KeebyClient::set_stereo_width(double width) {
+void TaktClient::set_stereo_width(double width) {
     call("SetStereoWidth", g_variant_new("(d)", width), nullptr);
 }
 
-void KeebyClient::set_tone(double x, double y) { call("SetTone", g_variant_new("(dd)", x, y), nullptr); }
+void TaktClient::set_tone(double x, double y) { call("SetTone", g_variant_new("(dd)", x, y), nullptr); }
 
-void KeebyClient::set_visualizer(bool enabled) { call("SetVisualizer", g_variant_new("(b)", enabled), nullptr); }
+void TaktClient::set_visualizer(bool enabled) { call("SetVisualizer", g_variant_new("(b)", enabled), nullptr); }
 
-void KeebyClient::set_visualizer_position(const std::string& position) {
+void TaktClient::set_visualizer_position(const std::string& position) {
     call("SetVisualizerPosition", g_variant_new("(s)", position.c_str()), nullptr);
 }
 
-void KeebyClient::set_visualizer_dismiss(unsigned ms) {
+void TaktClient::set_visualizer_dismiss(unsigned ms) {
     call("SetVisualizerDismiss", g_variant_new("(u)", static_cast<guint32>(ms)), nullptr);
 }
 
-void KeebyClient::set_visualizer_follow_speed(double multiplier) {
+void TaktClient::set_visualizer_follow_speed(double multiplier) {
     call("SetVisualizerFollowSpeed", g_variant_new("(d)", multiplier), nullptr);
 }
 
-void KeebyClient::quit() { call("Quit", nullptr, nullptr); }
+void TaktClient::quit() { call("Quit", nullptr, nullptr); }
 
-} // namespace keeby::ui
+} // namespace takt::ui

@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace keeby::ui {
+namespace takt::ui {
 
 // `systemctl --user is-enabled <unit>` via g_spawn (argv, no shell), sync:
 // only called once per tab build, so a brief blocking spawn is acceptable.
@@ -14,4 +14,4 @@ bool systemctl_user_is_enabled(const std::string& unit);
 // (e.g. enable/disable/start); errors are not surfaced beyond a log line.
 void systemctl_user_async(const std::vector<std::string>& args);
 
-} // namespace keeby::ui
+} // namespace takt::ui

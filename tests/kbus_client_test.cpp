@@ -1,5 +1,5 @@
-// Headless-safe test for keeby::ui::KeebyClient against tests/fake_keeby_service.cpp
-// on a private, unique bus name -- never touches a real running KEEBY.
+// Headless-safe test for takt::ui::TaktClient against tests/fake_takt_service.cpp
+// on a private, unique bus name -- never touches a real running TAKT.
 // SKIPs (exit 77) when there is no session bus at all.
 
 #include "../src/ui/kbus_client.hpp"
@@ -20,7 +20,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-using namespace keeby::ui;
+using namespace takt::ui;
 
 namespace {
 
@@ -31,7 +31,7 @@ bool has_session_bus() {
 
 std::string unique_bus_name() {
     char buf[160];
-    std::snprintf(buf, sizeof buf, "org.keeby.Test.KbusClientTest_%d_%lld", static_cast<int>(getpid()),
+    std::snprintf(buf, sizeof buf, "org.takt.Test.KbusClientTest_%d_%lld", static_cast<int>(getpid()),
                   static_cast<long long>(std::chrono::steady_clock::now().time_since_epoch().count()));
     return buf;
 }
@@ -74,7 +74,7 @@ int main() {
         close(out_pipe[0]);
         dup2(out_pipe[1], STDOUT_FILENO);
         close(out_pipe[1]);
-        execl(FAKE_KEEBY_SERVICE_PATH, FAKE_KEEBY_SERVICE_PATH, bus_name.c_str(), static_cast<char*>(nullptr));
+        execl(FAKE_TAKT_SERVICE_PATH, FAKE_TAKT_SERVICE_PATH, bus_name.c_str(), static_cast<char*>(nullptr));
         _exit(127);
     }
     close(out_pipe[1]);
@@ -82,8 +82,8 @@ int main() {
     close(out_pipe[0]);
     assert(ready == "READY");
 
-    setenv("KEEBY_BUS_NAME", bus_name.c_str(), 1);
-    KeebyClient client;
+    setenv("TAKT_BUS_NAME", bus_name.c_str(), 1);
+    TaktClient client;
 
     GMainLoop* loop = g_main_loop_new(nullptr, FALSE);
     guint watchdog = g_timeout_add(

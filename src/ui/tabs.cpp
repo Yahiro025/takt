@@ -7,7 +7,7 @@
 #include "sound_controls.hpp"
 #include "systemctl.hpp"
 
-namespace keeby::ui {
+namespace takt::ui {
 namespace {
 
 GtkWidget* make_card() {
@@ -46,7 +46,7 @@ GtkWidget* make_row(GtkWidget* left, GtkWidget* right) {
 void on_launch_switch_state_set(GtkSwitch*, gboolean state, gpointer user_data) {
     auto* ctx = static_cast<AppContext*>(user_data);
     if (ctx->suppress_launch_switch_signal) return;
-    systemctl_user_async({state ? "enable" : "disable", "keeby.service"});
+    systemctl_user_async({state ? "enable" : "disable", "takt.service"});
 }
 
 gboolean launch_switch_state_set_cb(GtkSwitch* sw, gboolean state, gpointer user_data) {
@@ -82,14 +82,14 @@ GtkWidget* build_general_tab(AppContext& ctx) {
     // won't be there yet, so fall back to loading the source SVG directly.
     GtkIconTheme* icon_theme = gtk_icon_theme_get_for_display(gdk_display_get_default());
     GtkWidget* icon;
-    if (gtk_icon_theme_has_icon(icon_theme, "keeby")) {
-        icon = gtk_image_new_from_icon_name("keeby");
+    if (gtk_icon_theme_has_icon(icon_theme, "takt")) {
+        icon = gtk_image_new_from_icon_name("takt");
     } else {
-        icon = gtk_image_new_from_file(KEEBY_ICON_DEV_PATH);
+        icon = gtk_image_new_from_file(TAKT_ICON_DEV_PATH);
     }
     gtk_image_set_pixel_size(GTK_IMAGE(icon), 48);
     GtkWidget* header_text = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
-    GtkWidget* title = make_row_label("KEEBY", "kb-heading");
+    GtkWidget* title = make_row_label("TAKT", "kb-heading");
     ctx.version_label = make_row_label("Version …", "kb-secondary");
     gtk_box_append(GTK_BOX(header_text), title);
     gtk_box_append(GTK_BOX(header_text), ctx.version_label);
@@ -104,7 +104,7 @@ GtkWidget* build_general_tab(AppContext& ctx) {
     ctx.launch_switch = gtk_switch_new();
     gtk_widget_set_valign(ctx.launch_switch, GTK_ALIGN_CENTER);
     ctx.suppress_launch_switch_signal = true;
-    gtk_switch_set_active(GTK_SWITCH(ctx.launch_switch), systemctl_user_is_enabled("keeby.service"));
+    gtk_switch_set_active(GTK_SWITCH(ctx.launch_switch), systemctl_user_is_enabled("takt.service"));
     ctx.suppress_launch_switch_signal = false;
     g_signal_connect(ctx.launch_switch, "state-set", G_CALLBACK(launch_switch_state_set_cb), &ctx);
     gtk_box_append(GTK_BOX(card), make_row(make_row_label("Launch at Login", "kb-body"), ctx.launch_switch));
@@ -277,7 +277,7 @@ void rebuild_switches_list(AppContext& ctx) {
         gtk_box_append(GTK_BOX(ctx.switches_box), card);
     }
 
-    GtkWidget* hint = make_row_label("More sounds: run keeby-fetch-packs", "kb-secondary");
+    GtkWidget* hint = make_row_label("More sounds: run takt-fetch-packs", "kb-secondary");
     gtk_widget_set_margin_top(hint, 4);
     gtk_box_append(GTK_BOX(ctx.switches_box), hint);
 }
@@ -327,4 +327,4 @@ GtkWidget* build_sound_tab(AppContext& ctx) {
     return page;
 }
 
-} // namespace keeby::ui
+} // namespace takt::ui

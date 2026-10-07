@@ -1,9 +1,9 @@
-// Test-only stand-in for the real `keeby` engine's org.keeby.Control1
+// Test-only stand-in for the real `takt` engine's org.takt.Control1
 // D-Bus service. Implements the whole contract (existing methods plus the
 // ListProfilesDetailed/GetTone/SetTone/GetInfo/StateChanged additions
-// keeby-settings consumes) on a bus name given on argv[1] or $KEEBY_BUS_NAME
-// (default org.keeby.Keeby) -- tests always pass a unique name so this
-// never collides with a real running KEEBY. Prints "READY\n" to stdout
+// takt-settings consumes) on a bus name given on argv[1] or $TAKT_BUS_NAME
+// (default org.takt.Takt) -- tests always pass a unique name so this
+// never collides with a real running TAKT. Prints "READY\n" to stdout
 // once the name is acquired, then serves requests until killed.
 
 #include <gio/gio.h>
@@ -18,7 +18,7 @@ namespace {
 
 constexpr const char* kIntrospectionXml = R"XML(
 <node>
-  <interface name="org.keeby.Control1">
+  <interface name="org.takt.Control1">
     <method name="Toggle"><arg type="b" direction="out"/></method>
     <method name="SetEnabled"><arg type="b" direction="in"/></method>
     <method name="SetVolume"><arg type="d" direction="in"/></method>
@@ -68,7 +68,7 @@ struct FakeState {
 };
 
 void emit_state_changed(FakeState* state) {
-    g_dbus_connection_emit_signal(state->connection, nullptr, "/org/keeby/Keeby", "org.keeby.Control1",
+    g_dbus_connection_emit_signal(state->connection, nullptr, "/org/takt/Takt", "org.takt.Control1",
                                    "StateChanged", nullptr, nullptr);
 }
 
@@ -100,7 +100,7 @@ void handle_method_call(GDBusConnection*, const gchar*, const gchar*, const gcha
         bool found = false;
         for (const auto& p : state->profiles) found = found || p.first == id;
         if (!found) {
-            g_dbus_method_invocation_return_dbus_error(invocation, "org.keeby.Error.ProfileFailed",
+            g_dbus_method_invocation_return_dbus_error(invocation, "org.takt.Error.ProfileFailed",
                                                          "unknown profile");
         } else {
             state->profile = id;
@@ -175,13 +175,13 @@ void on_bus_acquired(GDBusConnection* connection, const gchar*, gpointer user_da
     GError* error = nullptr;
     GDBusNodeInfo* node = g_dbus_node_info_new_for_xml(kIntrospectionXml, &error);
     if (!node) {
-        std::fprintf(stderr, "fake_keeby_service: bad introspection xml: %s\n", error->message);
+        std::fprintf(stderr, "fake_takt_service: bad introspection xml: %s\n", error->message);
         std::exit(1);
     }
-    g_dbus_connection_register_object(connection, "/org/keeby/Keeby", node->interfaces[0], &kVTable, state,
+    g_dbus_connection_register_object(connection, "/org/takt/Takt", node->interfaces[0], &kVTable, state,
                                        nullptr, &error);
     if (error) {
-        std::fprintf(stderr, "fake_keeby_service: register_object failed: %s\n", error->message);
+        std::fprintf(stderr, "fake_takt_service: register_object failed: %s\n", error->message);
         std::exit(1);
     }
     g_dbus_node_info_unref(node);
@@ -193,15 +193,15 @@ void on_name_acquired(GDBusConnection*, const gchar*, gpointer) {
 }
 
 void on_name_lost(GDBusConnection*, const gchar* name, gpointer) {
-    std::fprintf(stderr, "fake_keeby_service: could not acquire name %s\n", name);
+    std::fprintf(stderr, "fake_takt_service: could not acquire name %s\n", name);
     std::exit(1);
 }
 
 } // namespace
 
 int main(int argc, char** argv) {
-    const char* env_name = std::getenv("KEEBY_BUS_NAME");
-    const std::string bus_name = argc > 1 ? argv[1] : (env_name && *env_name ? env_name : "org.keeby.Keeby");
+    const char* env_name = std::getenv("TAKT_BUS_NAME");
+    const std::string bus_name = argc > 1 ? argv[1] : (env_name && *env_name ? env_name : "org.takt.Takt");
 
     FakeState state;
     GMainLoop* loop = g_main_loop_new(nullptr, FALSE);

@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure, GTK/GLib-free logic for keeby-settings: switch-profile grouping and
+// Pure, GTK/GLib-free logic for takt-settings: switch-profile grouping and
 // color, tone-pad coordinate mapping, and slider/pad update throttling.
 // Kept header-only and dependency-free so it's trivially unit-testable
 // without a display (see tests/settings_logic_test.cpp).
@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace keeby::ui {
+namespace takt::ui {
 
 struct ProfileEntry {
     std::string id;
@@ -137,4 +137,4 @@ private:
     bool has_emitted_ = false;
 };
 
-} // namespace keeby::ui
+} // namespace takt::ui
