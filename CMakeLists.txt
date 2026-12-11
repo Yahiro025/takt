@@ -336,6 +336,14 @@ if(TAKT_BUILD_SETTINGS_UI)
         # SKIP (exit 77) with no session bus: never touches a real running TAKT
         # (unique test-only bus name -- see the test).
         set_tests_properties(kbus_client_test PROPERTIES TIMEOUT 15 SKIP_RETURN_CODE 77)
+
+        add_executable(sound_controls_test tests/sound_controls_test.cpp
+            src/ui/sound_controls.cpp src/ui/kbus_client.cpp)
+        target_include_directories(sound_controls_test PRIVATE src)
+        target_link_libraries(sound_controls_test PRIVATE PkgConfig::GTK4)
+        target_compile_options(sound_controls_test PRIVATE -Wall -Wextra -UNDEBUG)
+        add_test(NAME sound_controls_test COMMAND sound_controls_test)
+        set_tests_properties(sound_controls_test PROPERTIES TIMEOUT 15 SKIP_RETURN_CODE 77)
     endif()
 endif()
 

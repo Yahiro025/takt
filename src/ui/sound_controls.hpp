@@ -1,9 +1,7 @@
 #pragma once
 
-// Two hand-drawn GTK4 widgets used only by the Sound tab: a vertical volume
-// pill and a 2D tone pad. Both are GtkDrawingArea + gesture controllers
-// (plain GTK4, no libadwaita) and both throttle outgoing D-Bus updates via
-// takt::ui::Throttle while dragging, always flushing the final value.
+// Sound-tab controls, with throttled D-Bus updates during dragging and a
+// final-value flush on release.
 
 #include <gtk/gtk.h>
 
@@ -11,13 +9,12 @@
 
 namespace takt::ui {
 
-// Vertical pill, top = 1.0, bottom = 0.0. `client` must outlive the widget.
+// Volume slider and independent mute button. `client` must outlive the widget.
 GtkWidget* create_volume_pill(TaktClient* client);
-void volume_pill_set_value(GtkWidget* pill, double volume);
-bool volume_pill_is_dragging(GtkWidget* pill);
+void volume_pill_set_state(GtkWidget* pill, double volume, bool enabled);
 
-// Square pad; see settings_logic.hpp for the axis mapping. `client` must
-// outlive the widget.
+// Tone-pad control wrapper; see settings_logic.hpp for axis mapping.
+// `client` must outlive the widget.
 GtkWidget* create_tone_pad(TaktClient* client);
 void tone_pad_set_value(GtkWidget* pad, double x, double y);
 bool tone_pad_is_dragging(GtkWidget* pad);

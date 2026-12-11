@@ -77,14 +77,10 @@ inline std::string color_for_id(const std::string& id) {
     return kPalette[fnv1a(id) % kPaletteSize];
 }
 
-// --- Tone pad mapping -------------------------------------------------
-// Tone axes: x in [-1, 1] with Thock at -1 (left) / Clack at +1 (right);
-// y in [-1, 1] with Warm/Bright axis such that +1 (top of pad) is
-// "brighter". Corner labels: top-left Warm, top-right Bright,
-// bottom-left Thock, bottom-right Clack -- i.e. the *bottom* edge is the
-// Thock<->Clack axis (x) and the *left* edge is the Warm<->Bright axis in
-// the vertical sense (y). Pixel space has y growing downward, so pixel
-// top (py=0) maps to tone y=+1 and pixel bottom maps to tone y=-1.
+// Tone axes: x=-1 left (Thock), x=+1 right (Clack); y=+1 top (Bright),
+// y=-1 bottom (Warm). Pixel y increases downward.
+
+inline constexpr double kTonePadInset = 14.0;
 
 struct Tone {
     double x = 0.0; // Thock(-1) .. Clack(+1)
@@ -95,21 +91,27 @@ inline double clamp_unit(double v) { return std::clamp(v, -1.0, 1.0); }
 
 inline Tone clamp_tone(Tone t) { return Tone{clamp_unit(t.x), clamp_unit(t.y)}; }
 
-// width/height in pixels (> 0); px/py may be outside the pad (e.g. a drag
-// that overshoots) -- the result is always clamped to [-1, 1].
+// Maps through the inset usable rectangle; pointer overshoot clamps to the
+// tone endpoints, and degenerate usable dimensions return neutral.
 inline Tone pixel_to_tone(double px, double py, double width, double height) {
-    if (width <= 0.0 || height <= 0.0) return Tone{0.0, 0.0};
-    const double x = -1.0 + 2.0 * (px / width);
-    const double y = 1.0 - 2.0 * (py / height);
+    const double usable_width = width - 2.0 * kTonePadInset;
+    const double usable_height = height - 2.0 * kTonePadInset;
+    if (usable_width <= 0.0 || usable_height <= 0.0) return Tone{0.0, 0.0};
+    const double x = -1.0 + 2.0 * ((px - kTonePadInset) / usable_width);
+    const double y = 1.0 - 2.0 * ((py - kTonePadInset) / usable_height);
     return clamp_tone(Tone{x, y});
 }
 
-// Inverse of pixel_to_tone; input tone is clamped to [-1, 1] first, so the
-// result always lands within [0, width] x [0, height].
+// Inverse of pixel_to_tone; degenerate usable dimensions return the panel
+// center, otherwise the result stays within the inset rectangle.
 inline std::pair<double, double> tone_to_pixel(Tone t, double width, double height) {
+    const double usable_width = width - 2.0 * kTonePadInset;
+    const double usable_height = height - 2.0 * kTonePadInset;
+    if (usable_width <= 0.0 || usable_height <= 0.0)
+        return {width / 2.0, height / 2.0};
     t = clamp_tone(t);
-    const double px = (t.x + 1.0) * 0.5 * width;
-    const double py = (1.0 - t.y) * 0.5 * height;
+    const double px = kTonePadInset + (t.x + 1.0) * 0.5 * usable_width;
+    const double py = kTonePadInset + (1.0 - t.y) * 0.5 * usable_height;
     return {px, py};
 }
 

@@ -35,6 +35,30 @@ scale.kb-slider trough { background-color: #3D3D3D; border-radius: 6px; min-heig
 scale.kb-slider trough highlight { background-color: #197EF5; border-radius: 6px; }
 scale.kb-slider slider { background-color: #ffffff; border-radius: 50%; min-width: 16px; min-height: 16px; }
 
+.kb-tone-pad:focus { outline: 2px solid #197EF5; outline-offset: 2px;
+                     border-radius: 14px; }
+
+scale.kb-volume-track { padding: 0; margin: 0; min-width: 64px; }
+scale.kb-volume-track contents,
+scale.kb-volume-track trough,
+scale.kb-volume-track highlight,
+scale.kb-volume-track slider { background: transparent; border: none; box-shadow: none; margin: 0; padding: 0; }
+scale.kb-volume-track trough { min-width: 64px; border-radius: 32px 32px 0 0; }
+scale.kb-volume-track slider { min-width: 0; min-height: 0; margin: 0; padding: 0; }
+scale.kb-volume-track highlight { min-width: 0; min-height: 0; }
+scale.kb-volume-track:focus trough { outline: 2px solid #197EF5; outline-offset: -3px; }
+button.kb-volume-mute { background: transparent; background-image: none; color: #333333;
+    padding: 0; margin: 0; min-width: 64px; min-height: 0;
+    border: none; border-top: 1px solid alpha(#000000, 0.12); border-radius: 0 0 32px 32px;
+    box-shadow: none; }
+button.kb-volume-mute:hover { background-color: alpha(#000000, 0.08); }
+button.kb-volume-mute:active { background-color: alpha(#000000, 0.14); }
+button.kb-volume-mute:focus { outline: 2px solid #197EF5; outline-offset: -3px; }
+button.kb-volume-mute image { -gtk-icon-size: 18px; }
+popover.kb-volume-feedback > contents { background: #292929; color: #ffffff;
+    border: 1px solid alpha(#ffffff, 0.15); border-radius: 6px; padding: 6px 8px; box-shadow: none; }
+popover.kb-volume-feedback label { font-size: 12px; font-weight: 600; font-feature-settings: "tnum"; }
+
 button.kb-row { background: none; border: none; border-radius: 8px; transition: background-color 150ms ease; }
 button.kb-row:hover { background-color: alpha(#ffffff, 0.05); }
 
@@ -156,7 +180,7 @@ void refresh_from_engine(AppContext& ctx) {
         gtk_switch_set_active(GTK_SWITCH(ctx.sound_switch), state.enabled);
         ctx.suppress_sound_switch_signal = false;
 
-        if (!volume_pill_is_dragging(ctx.volume_pill)) volume_pill_set_value(ctx.volume_pill, state.volume);
+        volume_pill_set_state(ctx.volume_pill, state.volume, state.enabled);
 
         // ponytail: no drag-in-progress tracking for the width slider (unlike
         // the pad/pill, which have explicit drag-end events) -- a StateChanged

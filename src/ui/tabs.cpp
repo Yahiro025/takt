@@ -292,7 +292,9 @@ GtkWidget* build_sound_tab(AppContext& ctx) {
     GtkWidget* top_row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
     gtk_widget_set_halign(top_row, GTK_ALIGN_CENTER);
     ctx.volume_pill = create_volume_pill(&ctx.client);
+    gtk_widget_set_valign(ctx.volume_pill, GTK_ALIGN_START);
     ctx.tone_pad = create_tone_pad(&ctx.client);
+    gtk_widget_set_valign(ctx.tone_pad, GTK_ALIGN_START);
     gtk_box_append(GTK_BOX(top_row), ctx.volume_pill);
     gtk_box_append(GTK_BOX(top_row), ctx.tone_pad);
     gtk_box_append(GTK_BOX(page), top_row);
